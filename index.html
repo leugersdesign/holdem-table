@@ -1727,7 +1727,7 @@ function startHand(){
     T.players.forEach(function(p,i){if(!p.hero&&!p.human&&p.stack<=0){var stA=STK(T.stake).arch,nb=stA?archBot(pick(stA),T.buy||200,namesAt()):newBot(T.skill,T.buy||200,namesAt());T.players[i]=nb;}});
     if(!T.pass&&T.players[0].stack<=0){heroBust();return;}
   }else{
-    var lv=Math.min(LEVELS.length-1,Math.floor(T.handNo/(EV(T.ev).turbo?4:8)));T.level=lv;T.sb=LEVELS[lv][0];T.bb=LEVELS[lv][1];if(!T.players[0].out)T.minBB=Math.min(T.minBB||999,T.players[0].stack/T.bb);
+    if(T.fr){frRefill();var lv=Math.floor(T.fr.clock/EV(T.ev).lvlSec),fbl=frLevel(lv);T.level=lv;T.sb=fbl[0];T.bb=fbl[1];}else{var lv=Math.min(LEVELS.length-1,Math.floor(T.handNo/(EV(T.ev).turbo?4:8)));T.level=lv;T.sb=LEVELS[lv][0];T.bb=LEVELS[lv][1];}if(!T.players[0].out)T.minBB=Math.min(T.minBB||999,T.players[0].stack/T.bb);
   }
   save();
   SNAP=JSON.stringify({players:T.players,button:T.button,handNo:T.handNo});
@@ -1899,12 +1899,12 @@ function endHand(sd){
   if(T.mode==="tour"){
     var busted=H.seats.filter(function(i){return T.players[i].stack<=0;});
     var remaining=seated().length;
-    busted.sort(function(a,b){return H.s[a].tot-H.s[b].tot;}).forEach(function(i,k){T.players[i].out=true;T.players[i].place=remaining+busted.length-k;});
+    var frLeft=T.fr?T.fr.left:remaining+busted.length;busted.sort(function(a,b){return H.s[a].tot-H.s[b].tot;}).forEach(function(i,k){T.players[i].out=true;T.players[i].place=frLeft-k;});if(T.fr)T.fr.left-=busted.length;
     if(busted.filter(function(i){return i!==0;}).length>=2&&H.winners[0])unlock("double_ko");
     var evB=EV(T.ev);if((evB.bounty||evB.mystery)&&H.winners[0]&&!T.players[0].out)busted.filter(function(i){return i!==0;}).forEach(function(i){var amt=evB.mystery?pick([250000,250000,250000,500000,500000,500000,1000000,1000000,2500000,5000000,10000000]):evB.bounty;
       S.bankroll+=amt;T.bountyWon=(T.bountyWon||0)+amt;setTimeout(function(){toast((evB.mystery?"Envelope opened: ":"Bounty: ")+money(amt)+" for busting "+T.players[i].name+"!");sfx("win");},700);});
     var adv=EV(T.ev).stages[T.stage];
-    if(T.players[0].out)over=true;else if(adv===0&&remaining===1)over=true;else if(adv>0&&remaining<=adv)cleared=true;
+    if(T.fr){if(T.players[0].out||T.fr.left===1)over=true;else frField();}else if(T.players[0].out)over=true;else if(adv===0&&remaining===1)over=true;else if(adv>0&&remaining<=adv)cleared=true;
   }
   if(over||cleared)T.over=true;
   H.seats.forEach(function(i){if(i===0)return;var q=T.players[i],loss=H.s[i].tot-((H.winners||{})[i]||0);if(loss>=40*T.bb&&RNG()<styleOf(q).tilt){q.tilt=4+rnd(5);if(T.live)sayText(i,pick(["Unreal. Deal.","I want that back.","Every time.","Just deal the cards."]),2600);}});
@@ -2430,6 +2430,7 @@ function render(){
   if($("g-hero").className!==hcls)$("g-hero").className=hcls;
   var info;if(T.pass){info="<b>Pass-and-play</b> \u00b7 Hand "+(T.handNo+(H&&!H.done?1:0))+"<br>$1/$2 \u00b7 "+T.players.filter(function(p){return p.hero||p.human;}).length+" players";}
   else if(T.mode==="cash"){var sk=STK(T.stake),ss=sess();info="<b>"+sk.n+"</b> \u00b7 Hand "+((ss?ss.hands:0)+(H&&!H.done?1:0))+"<br>Session "+(ss&&ss.net<0?"\u2212":"+")+chips(Math.abs(ss?ss.net:0));}
+  else if(T.fr){var evF=EV(T.ev),fP=evF.pay.length,fL=evF.lvlSec-(T.fr.clock%evF.lvlSec);info="<b>"+evF.n+" \u00b7 "+T.fr.left.toLocaleString()+"/"+evF.field.toLocaleString()+" left</b><br>"+T.sb+"/"+T.bb+" \u00b7 up in "+Math.floor(fL/60)+":"+String(fL%60).padStart(2,"0")+" \u00b7 "+(T.fr.left>fP?(T.fr.left===fP+1?"bubble!":(T.fr.left-fP)+" to cash"):"in the money");}
   else{var ev=EV(T.ev),adv=ev.stages[T.stage];info="<b>"+(T.ladder!==undefined?(T.duel?"Duel vs "+T.players[1].name+" \u00b7 "+money(T.duel.prize)+" pot":"Ladder rung "+(T.ladder+1)+": vs "+T.players[1].name):ev.n)+"</b><br>"+(ev.stages.length>1?(adv===0?"Final table":"Stage "+(T.stage+1)+"/"+ev.stages.length+", top "+adv+" advance")+" \u00b7 ":"")+T.sb+"/"+T.bb+" \u00b7 up in "+(8-T.handNo%8);}
   if($("g-info").innerHTML!==info)$("g-info").innerHTML=info;
 }
@@ -5935,6 +5936,7 @@ var EMB={
 };
 var ART={
  daily:["linear-gradient(135deg,#f6a04d,#d9862a 45%,#2a6f4f)","sun"],
+ turbo:["linear-gradient(135deg,#1d6a46,#0e2a1e 60%,#c9962a)","chips"],hyper:["linear-gradient(135deg,#7a1f2b,#2a0a10 60%,#c9962a)","star"],
  anchor:["linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.45)),repeating-linear-gradient(90deg,#4a2f1c 0 16px,#57381f 16px 32px)","anchor"],
  river:["linear-gradient(180deg,#2a6b8a,#0e2c3c)","wheel"],low:["linear-gradient(180deg,#2a6b8a,#0e2c3c)","wheel"],
  downtown:["linear-gradient(180deg,#5a3a9a,#1a1230)","skyline"],mid:["linear-gradient(180deg,#5a3a9a,#1a1230)","skyline"],
@@ -6309,6 +6311,8 @@ function rankPanelHTML(){var c=car(),lv=levelOf(c.xp),p=c.prestige||0,nx=nextRan
 
 /* ===== world: events, stakes, career, achievements ===== */
 var EVENTS=[
+ {id:"turbo",tier:0,n:"Turbo Freeroll",venue:"Online crypto lobby",buy:0,field:500,stages:[0],mtt:true,lvlSec:300,handSec:35,pay:frPay(500,1000),skill:["beginner","beginner","regular"],tag:"Like an online crypto-room freeroll: 500 players, 1,500 chips, 5-minute blinds, top 12% paid. The field is loose and shoves early. The other tables play on while you play yours, and you get moved as tables break.",look:{table:"teal",atm:"clean"},req:1,xp:60},
+ {id:"hyper",tier:0,n:"Hyper Freeroll",venue:"Online crypto lobby",buy:0,field:180,stages:[0],mtt:true,lvlSec:180,handSec:35,pay:frPay(180,300),skill:["beginner","beginner","regular"],tag:"180 players, 3-minute blinds, top 12% paid. Stacks get short fast, so push or fold starts early.",look:{table:"teal",atm:"clean"},req:1,xp:40},
  {id:"daily",tier:0,n:"Daily Freeroll",venue:"Online lobby",buy:0,field:6,stages:[0],pay:[100,50],skill:["beginner","regular"],look:{table:"teal",atm:"clean"},req:1,xp:30,daily:true},
  {id:"anchor",tier:1,n:"Rusty Anchor Weekly",venue:"The Rusty Anchor bar",buy:50,field:6,stages:[0],pay:[195,105],skill:["beginner"],look:{table:"walnut",atm:"saloon"},req:1,xp:40},
  {id:"river",tier:2,n:"Riverboat Classic",venue:"Delta Queen riverboat",buy:150,field:18,stages:[2,0],pay:[1350,810,540],skill:["beginner","regular"],look:{table:"ocean",atm:"rain"},req:2,xp:90},
@@ -6407,6 +6411,39 @@ function makeCash(st){
   if((st.home||st.casino)&&!st.cast&&!st.spec){var sc=sharkCount(),idx=shuffle(ps.map(function(_,k){return k;}).slice(1));for(var z=0;z<sc&&z<idx.length;z++){var nm2=ps[idx[z]].name;ps[idx[z]]=archBot("shark",st.buy,taken);ps[idx[z]].name=nm2;}}
   return {mode:"cash",stake:st.id,skill:skill,players:ps,button:rnd(n),sb:st.sb,bb:st.bb,buy:st.buy,level:0,handNo:0,home:!!st.home,casino:!!st.casino,live:!!(st.home||st.casino)};
 }
+/* ===== big-field turbo freerolls =====
+   Your table is real. The rest of the field is simulated: each hand, players at the other tables bust at a rate that rises as
+   the average stack shrinks in big blinds, and their chips stay in a shared pool. When your table runs short, players move in
+   from that pool, like table balancing online. When the field fits at one table, everyone left is at yours. Chips are conserved:
+   your table plus the pool always equals the field's starting chips. */
+var FR_LEVELS=[[10,20],[15,30],[20,40],[25,50],[30,60],[40,80],[50,100],[60,120],[75,150],[100,200],[125,250],[150,300],[200,400],[250,500],[300,600],[400,800],[500,1000],[600,1200],[800,1600],[1000,2000],[1250,2500],[1500,3000],[2000,4000],[2500,5000],[3000,6000],[4000,8000],[5000,10000],[6000,12000],[8000,16000],[10000,20000]];
+var FR_MIX=[["station",18],["wild",14],["maniac",14],["whale",9],["limper",8],["nit",12],["weekend",13],["tag",8],["lag",4]];
+var FR_NAMES=["moonboi","AceHntr","satoshi","fishnchip","degen","gmgn","rivergod","jamzilla","potodds","stackz","donkhote","hodlhand","kkcrackd","tiltpruf","flipper","apein","rugged","wenlambo","bagholdr","minraise","pockrox","foldpre","nitpick","callmayb","0xdegen","llama","bluffy","turbotom","shoveit","nutz"];
+function frLevel(i){return i<FR_LEVELS.length?FR_LEVELS[i]:FR_LEVELS[FR_LEVELS.length-1].map(function(x){return x*Math.pow(2,i-FR_LEVELS.length+1);});}
+function frPay(field,pool){var n=Math.max(3,Math.round(field*0.12)),w=[],s=0;for(var i=1;i<=n;i++){var x=1/Math.pow(i,1.05);w.push(x);s+=x;}return w.map(function(x){return Math.max(1,Math.round(pool*x/s));});}
+function frArch(){var t=0,x;FR_MIX.forEach(function(m){t+=m[1];});x=RNG()*t;for(var i=0;i<FR_MIX.length;i++){if((x-=FR_MIX[i][1])<0)return FR_MIX[i][0];}return "weekend";}
+function frBot(stack,taken){var b=archBot(frArch(),stack,taken),nm;do{nm=pick(FR_NAMES)+(RNG()<0.6?String(1+rnd(99)):"");}while(taken&&taken.indexOf(nm)>=0);b.name=nm;b.stack=stack;return b;}
+function makeFr(ev){
+  var ps=[{name:"You",hero:true,stack:1500,out:false,skill:"hero"}],taken=["You"];
+  for(var k=0;k<5;k++){var b=frBot(1500,taken);taken.push(b.name);ps.push(b);}
+  return {mode:"tour",ev:ev.id,stage:0,theme:null,skill:ev.skill,players:ps,button:rnd(6),sb:10,bb:20,level:0,handNo:0,minBB:999,
+    fr:{left:ev.field,others:ev.field-6,pool:(ev.field-6)*1500,total:ev.field*1500,clock:0,itm:false,ft:false}};
+}
+function frRefill(){
+  var f=T.fr,n=T.players.length,cnt=T.players.filter(function(p){return !p.out&&p.stack>0;}).length,tables=Math.ceil(f.left/n),need=Math.min(n,Math.ceil(f.left/tables))-cnt,moved=[];
+  for(var i=1;i<n&&need>0&&f.others>0;i++){var p=T.players[i];if(!p.out&&p.stack>0)continue;
+    var st;if(f.others===1)st=f.pool;else{var avg=f.pool/f.others;st=Math.round(avg*Math.exp((RNG()-0.5)*1.2)/10)*10;st=Math.max(1,Math.min(st,f.pool-(f.others-1)));}
+    var b=frBot(st,namesAt());f.pool-=st;f.others--;T.players[i]=b;need--;moved.push(b.name);}
+  if(f.left<=n&&f.others===0&&!f.ft){f.ft=true;toast("Final table. Everyone left is at your table.");}
+  else if(moved.length)toast(moved.join(" and ")+(moved.length>1?" move":" moves")+" to your table.");
+}
+function frField(){
+  var f=T.fr,ev=EV(T.ev),paid=ev.pay.length;f.clock+=ev.handSec||35;
+  if(f.others>1){var avgBB=f.total/f.left/Math.max(1,T.bb),pr=0.003+0.5/Math.max(2,avgBB)+(T.level<3?0.003:0);
+    if(f.left>paid&&f.left<=paid+Math.max(3,Math.round(paid*0.1)))pr*=0.6;pr=Math.min(pr,0.25);
+    var k=0;for(var j=0;j<f.others;j++)if(RNG()<pr)k++;k=Math.min(k,f.others-1);f.others-=k;f.left-=k;}
+  if(!f.itm&&f.left<=paid){f.itm=true;setTimeout(function(){toast("The bubble bursts. Everyone left is in the money.");},600);}
+}
 function stageField(ev,s){var f=ev.field;for(var i=0;i<s;i++)f=f*ev.stages[i]/6;return Math.round(f);}
 function makeTour(ev,stage,heroStack,handNo,minBB){
   var base=ev.deep?3000:1500,avg=base;for(var i=0;i<stage;i++)avg*=6/ev.stages[i];
@@ -6434,7 +6471,7 @@ function sitCash(id,resume){
 function enterEvent(id,resume,useTicket){
   if(!resume){var ev=EV(id),r=eventRec(id);if(useTicket){car().tickets[id]--;}else S.bankroll-=ev.buy;r.entries++;
     if(ev.daily){var d=car().daily;d.date=today();d.used=true;d.count++;if(d.count>=7)unlock("daily7");}
-    S.tour=makeTour(ev,0);save();}
+    S.tour=ev.mtt?makeFr(ev):makeTour(ev,0);save();}
   T=S.tour;enterTable();
 }
 function stageCleared(){
@@ -6492,15 +6529,15 @@ function evCard(ev){
   else if(lock)btn="<div class='lock'>\ud83d\udd12 "+lock+"</div>";
   else if(busy)btn="<div class='lock'>Finish your current event first</div>";
   else btn="<button class='btn "+(ev.daily?"brass":"primary")+"' data-ev='"+ev.id+"'>"+(ev.buy?"Register "+money(ev.buy):"Play free")+"</button>";
-  return "<div class='panel glass ev"+(lock?" locked":"")+"'>"+evArt(ev.id,ev.daily?"Daily":ev.castMix?"Special":"Tier "+ev.tier)+"<div class='evtop'><div style='min-width:0'><div class='venue'>"+ev.venue+"</div><h2>"+ev.n+"</h2></div><div class='tier'>"+(ev.daily?"Daily":ev.castMix?"Special":"Tier "+ev.tier)+"</div></div>"+
-    "<div class='chips'><span>"+(ev.buy?money(ev.buy)+" buy-in":"Free")+"</span><span>"+ev.field+" players</span><span>"+(st>1?st+" stages":"1 table")+"</span>"+(ev.ticket?"<span>1st wins a Main Event seat</span>":"<span>1st "+money(first)+"</span><span>"+ev.pay.length+" paid</span>")+"</div>"+(ev.tag?"<div class='theme'>"+ev.tag+"</div>":"")+
+  return "<div class='panel glass ev"+(lock?" locked":"")+"'>"+evArt(ev.id,ev.daily?"Daily":ev.mtt?"Freeroll":ev.castMix?"Special":"Tier "+ev.tier)+"<div class='evtop'><div style='min-width:0'><div class='venue'>"+ev.venue+"</div><h2>"+ev.n+"</h2></div><div class='tier'>"+(ev.daily?"Daily":ev.mtt?"Freeroll":ev.castMix?"Special":"Tier "+ev.tier)+"</div></div>"+
+    "<div class='chips'><span>"+(ev.buy?money(ev.buy)+" buy-in":"Free")+"</span><span>"+ev.field+" players</span><span>"+(ev.mtt?(ev.lvlSec/60)+"-min blinds":st>1?st+" stages":"1 table")+"</span>"+(ev.ticket?"<span>1st wins a Main Event seat</span>":"<span>1st "+money(first)+"</span><span>"+ev.pay.length+" paid</span>")+"</div>"+(ev.tag?"<div class='theme'>"+ev.tag+"</div>":"")+
     "<div class='evmeta'>"+dots(ev.skill)+"</div>"+(ev.finalTheme?"<div class='theme'>Final table: <b>"+THEMES[ev.finalTheme].n+"</b></div>":"")+
     (r.entries?"<div class='evmeta muted'>Your record: "+r.entries+" played, "+r.cashes+" cashed, "+r.wins+" won, best "+ordinal(r.best||0)+(r.won?", "+money(r.won)+" won":"")+"</div>":"")+
     "<div class='row'>"+btn+"</div></div>";
 }
 function renderCircuit(){
   var h="",sk=seasonKey();if(sk)h+="<div class='seasonbar'>"+SEASON_NAME[sk]+"! This month's special event is open below.</div>";
-  if(S.tour){var ev=EV(S.tour.ev);h+="<div class='panel glass ev active'><div class='venue'>In progress</div><h2>"+(S.tour.ladder!==undefined?(S.tour.duel?"Duel: vs ":"Ladder: vs ")+S.tour.players[1].name:ev.n)+"</h2><div class='evmeta muted'>Stage "+(S.tour.stage+1)+" of "+ev.stages.length+" \u00b7 hand "+(S.tour.handNo+1)+" \u00b7 "+S.tour.players[0].stack.toLocaleString()+" chips</div><div class='row'><button class='btn brass' id='b-tour-r'>Resume</button></div></div>";}
+  if(S.tour){var ev=EV(S.tour.ev);h+="<div class='panel glass ev active'><div class='venue'>In progress</div><h2>"+(S.tour.ladder!==undefined?(S.tour.duel?"Duel: vs ":"Ladder: vs ")+S.tour.players[1].name:ev.n)+"</h2><div class='evmeta muted'>"+(S.tour.fr?S.tour.fr.left.toLocaleString()+" of "+ev.field.toLocaleString()+" left":"Stage "+(S.tour.stage+1)+" of "+ev.stages.length)+" \u00b7 hand "+(S.tour.handNo+1)+" \u00b7 "+S.tour.players[0].stack.toLocaleString()+" chips</div><div class='row'><button class='btn brass' id='b-tour-r'>Resume</button></div></div>";}
   var evs="";EVENTS.forEach(function(ev){if(!ev.hidden)evs+=evCard(ev);});
   h+="<div class='carhead'><h3>Tournaments</h3><span>Swipe for more \u2192</span></div><div class='carousel'>"+evs+"</div>";
   $("l-body").innerHTML=h;
@@ -6510,7 +6547,7 @@ function renderCircuit(){
 }
 function renderHeadsUpTab(){
   var h="";
-  if(S.tour&&S.tour.ladder!==undefined){var ev=EV(S.tour.ev);h+="<div class='panel glass ev active'><div class='venue'>In progress</div><h2>"+(S.tour.ladder!==undefined?(S.tour.duel?"Duel: vs ":"Ladder: vs ")+S.tour.players[1].name:ev.n)+"</h2><div class='evmeta muted'>Stage "+(S.tour.stage+1)+" of "+ev.stages.length+" \u00b7 hand "+(S.tour.handNo+1)+" \u00b7 "+S.tour.players[0].stack.toLocaleString()+" chips</div><div class='row'><button class='btn brass' id='b-tour-r'>Resume</button></div></div>";}
+  if(S.tour&&S.tour.ladder!==undefined){var ev=EV(S.tour.ev);h+="<div class='panel glass ev active'><div class='venue'>In progress</div><h2>"+(S.tour.ladder!==undefined?(S.tour.duel?"Duel: vs ":"Ladder: vs ")+S.tour.players[1].name:ev.n)+"</h2><div class='evmeta muted'>"+(S.tour.fr?S.tour.fr.left.toLocaleString()+" of "+ev.field.toLocaleString()+" left":"Stage "+(S.tour.stage+1)+" of "+ev.stages.length)+" \u00b7 hand "+(S.tour.handNo+1)+" \u00b7 "+S.tour.players[0].stack.toLocaleString()+" chips</div><div class='row'><button class='btn brass' id='b-tour-r'>Resume</button></div></div>";}
   var LL=ladderList(),rg=ladderRung(),nx=LL[Math.min(rg,LL.length-1)];
   h+="<div class='panel glass ev'><div class='evtop'><div><div class='venue'>One on one, free entry</div><h2>Heads-up Ladder</h2></div><div class='tier'>"+Math.min(rg,LL.length)+"/"+LL.length+"</div></div>"+
     "<div class='ladder'><div class='luav'>"+avatarSVG(nx.av)+"</div><div style='min-width:0'><b>"+(rg>=LL.length?"Ladder complete. Rematch: ":"Next: ")+nx.name+"</b><div class='muted' style='font-size:.82rem'>"+SKILL_LABEL[nx.skill]+" \u00b7 "+styleText({name:nx.short,cid:nx.id,skill:nx.skill})+"</div><div class='muted' style='font-size:.82rem'>Win "+money(100*(Math.min(rg,LL.length-1)+1))+(rg>=LL.length?".":" and move up a rung.")+"</div></div></div>"+
