@@ -262,26 +262,26 @@ input,select{padding:10px 12px;border-radius:12px;border:1px solid var(--line);b
 .cstacks{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;min-height:58px;margin:6px 0}
 .dwcoach{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;border-radius:14px;padding:6px 10px;margin-bottom:8px;font-size:.82rem}
 .dwcoach .mini{margin:0}
-.dwcoach #dw-bht{flex-basis:100%;font-size:.86rem}
+.dwcoach #dw-bht,.dwcoach #po-bht{flex-basis:100%;font-size:.86rem}
 /* draw: fixed sizes so nothing jumps between states */
-section#draw .felt{margin-top:6px}
-#draw .dwstreet{height:16px;line-height:16px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#draw .pot{height:50px;justify-content:flex-end;overflow:hidden;margin-top:4px}
-#draw .status{height:2.4em;min-height:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-#draw .hinfo .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#draw .hinfo .act{min-height:1.2em}
+section#draw .felt,section#plo .felt{margin-top:6px}
+#draw .dwstreet,#plo .dwstreet{height:16px;line-height:16px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#draw .pot,#plo .pot{height:50px;justify-content:flex-end;overflow:hidden;margin-top:4px}
+#draw .status,#plo .status{height:2.4em;min-height:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#draw .hinfo .sub,#plo .hinfo .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#draw .hinfo .act,#plo .hinfo .act{min-height:1.2em}
 .gcrow{flex-wrap:nowrap;overflow:hidden;height:22px}
-#dw-gc:empty{display:flex}
+#dw-gc:empty,#po-gc:empty{display:flex}
 .gflash{flex:1 1 auto;min-width:0}
 .gcb{flex:none}
-#dw-controls{min-height:140px;position:sticky}
-#dw-controls .actions .btn:disabled{opacity:.4;background:rgba(255,255,255,.18)}
-#dw-controls .waiting{min-height:120px;display:flex;align-items:center;justify-content:center}
-#dw-controls .coach{position:absolute;left:0;right:0;bottom:calc(100% - 6px);z-index:6;margin:0;max-height:52vh;overflow:auto;box-shadow:none}
-#dw-rz{position:absolute;left:0;right:0;bottom:calc(100% - 6px);z-index:6}
-#dw-rz .raisebox{margin:0;box-shadow:none}
+#dw-controls,#po-controls{min-height:140px;position:sticky}
+#dw-controls .actions .btn:disabled,#po-controls .actions .btn:disabled{opacity:.4;background:rgba(255,255,255,.18)}
+#dw-controls .waiting,#po-controls .waiting{min-height:120px;display:flex;align-items:center;justify-content:center}
+#dw-controls .coach,#po-controls .coach{position:absolute;left:0;right:0;bottom:calc(100% - 6px);z-index:6;margin:0;max-height:52vh;overflow:auto;box-shadow:none}
+#dw-rz,#po-rz{position:absolute;left:0;right:0;bottom:calc(100% - 6px);z-index:6}
+#dw-rz .raisebox,#po-rz .raisebox{margin:0;box-shadow:none}
 .dwcoach{min-height:34px}
-.dwcoach #dw-bht{max-height:5.6em;overflow:auto}
+.dwcoach #dw-bht,.dwcoach #po-bht{max-height:5.6em;overflow:auto}
 .ctsel{width:100%;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--solid,#fff);color:inherit;font:inherit;font-size:.9rem}
 .ctbuy{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.85rem;margin-top:4px}
 .ctquick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
@@ -520,10 +520,10 @@ details{margin:8px 0}details summary{cursor:pointer;padding:4px 0}
 .luav{width:76px;height:76px;border-radius:18px}
 .profav{width:84px;height:84px;border-radius:24px}
 .pav{width:128px;height:128px;border-radius:30px}
-#draw .felt{margin-top:20px}
+#draw .felt,#plo .felt{margin-top:20px}
 .seat .dws{gap:0}.seat .dws .pc{margin-left:-11px}.seat .dws .pc:first-child{margin-left:0}
 .dwhero{display:block}
-#dw-hcards{display:flex;justify-content:center;gap:4px;margin-bottom:6px}
+#dw-hcards,#po-hcards{display:flex;justify-content:center;gap:4px;margin-bottom:6px}
 .dwc{position:relative;border:0;background:none;padding:0;cursor:pointer;transition:transform .15s ease}
 .dwc:disabled{cursor:default}
 .dwc .pc.lg{width:56px;height:80px}
@@ -531,9 +531,9 @@ details{margin:8px 0}details summary{cursor:pointer;padding:4px 0}
 .dwc.sel .pc{filter:brightness(.6)}
 .dwc .dtag{font-style:normal;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);background:#c8102e;color:#fff;font-size:.62rem;font-weight:800;padding:2px 6px;border-radius:6px;letter-spacing:.04em;text-transform:uppercase}
 .dwtip{border-radius:14px;padding:8px 12px;margin-bottom:8px;font-size:.9rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
-.dwtip #dw-hinttxt{flex-basis:100%}
+.dwtip #dw-hinttxt,.dwtip #po-hinttxt{flex-basis:100%}
 .dwstreet{text-align:center;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--felt-muted,rgba(238,245,240,.72));margin-bottom:4px}
-#dw-hero .hinfo{display:flex;align-items:center;gap:10px;justify-content:center;text-align:left}
+#dw-hero .hinfo,#po-hero .hinfo{display:flex;align-items:center;gap:10px;justify-content:center;text-align:left}
 .pbadge{vertical-align:middle;flex:none}
 .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
 .pcell{display:grid;grid-template-columns:44px 1fr;column-gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 8px;font-size:.78rem}
@@ -614,7 +614,7 @@ b,strong{font-weight:700}
 .pill{padding:0 4px;font-size:var(--j1);min-height:0}
 .actions{gap:6px}
 .actions .btn{padding:9px 0 7px;font-size:var(--j15)}
-#dw-controls .actions .btn:disabled{background:none;opacity:1}
+#dw-controls .actions .btn:disabled,#po-controls .actions .btn:disabled{background:none;opacity:1}
 .seg{gap:4px}
 .seg button,.tabs button,.tmbl .mini,.ctbl button,.raisebox .presets button,.raisebox .steps button,.readrow button,.avchip,.devrow button,.pick52 button,.mini,.avsw.txt{border:6px solid transparent;border-image:var(--f-tab) 3 fill/6px;background:none;color:var(--text);font-family:var(--body);font-weight:600;padding:5px 4px;min-height:32px}
 .seg button[aria-pressed="true"],.tabs button[aria-selected="true"],.tmbl .mini[aria-pressed="true"],.ctbl button[aria-pressed="true"],.avchip[aria-pressed="true"],.devrow button[aria-pressed="true"],.pick52 button.sel{border-image-source:var(--f-tabOn);background:none;color:#3e2731;border-color:transparent}
@@ -817,8 +817,8 @@ a{color:var(--sky)}
 @keyframes pxw{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 
 /* the table screen fills the phone like a game stage */
-#game:not([hidden]),#draw:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
-#game .controls,#draw .controls{margin-top:auto}
+#game:not([hidden]),#draw:not([hidden]),#plo:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+#game .controls,#draw .controls,#plo .controls{margin-top:auto}
 @media (prefers-reduced-motion:reduce){.fcin,.pc.dealin,.wbanner.pop,.sheet,.modal,.bubble,.seat.turn .plate,#pxwipe i{animation:none!important}}
 
 .pzfelt{background:#1f5f48!important}
@@ -869,7 +869,7 @@ a{color:var(--sky)}
 .seat .plate{position:relative;z-index:1}
 
 
-#draw .felt{margin-top:48px}
+#draw .felt,#plo .felt{margin-top:48px}
 
 /* ===== compact raise state: everything fits, targets stay 44px+ ===== */
 .actions .btn{border-width:8px 8px 12px;border-image-slice:4 4 6 4 fill;border-image-width:8px 8px 12px;padding:3px 0 1px;min-height:48px}
@@ -908,13 +908,13 @@ svg text{font-family:var(--body);font-size:12px}
 }
 
 /* draw table uses the same flexible stage; every table control is at least 44px */
-#draw:not([hidden]){height:calc(100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:0}
-#draw .felt{flex:1 1 0;height:auto!important;min-height:220px;margin:44px 0 6px}
-#draw .hero,#draw .controls,#draw .topbar,#draw .dwcoach{flex:none}
+#draw:not([hidden]),#plo:not([hidden]){height:calc(100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:0}
+#draw .felt,#plo .felt{flex:1 1 0;height:auto!important;min-height:220px;margin:44px 0 6px}
+#draw .hero,#draw .controls,#draw .topbar,#draw .dwcoach,#plo .hero,#plo .controls,#plo .topbar,#plo .dwcoach{flex:none}
 .topbar .btn,.btn.pill{min-height:44px}
 .qrow{min-height:44px;display:flex;align-items:center;gap:6px;text-align:left}
-#game .mini,#draw .mini,.devrow button{min-height:44px}
-@media (max-height:780px){#draw .felt{margin-top:36px}}
+#game .mini,#draw .mini,.devrow button,#plo .mini{min-height:44px}
+@media (max-height:780px){#draw .felt,#plo .felt{margin-top:36px}}
 .gcb{min-height:44px;display:inline-flex;align-items:center}
 
 /* ===== contrast pass ===== */
@@ -940,8 +940,8 @@ svg text{font-family:var(--body);font-size:12px}
 /* hand-over state: controls carry the grade feedback, so the hero compacts like the raise state */
 .gcrow{height:auto;min-height:44px;overflow:visible;flex-wrap:nowrap}
 /* the table stage is exactly one screen: nothing in it can scroll the page */
-#game:not([hidden]),#draw:not([hidden]){overflow:hidden}
-@media (max-height:780px){#game .felt,#draw .felt{min-height:190px}}
+#game:not([hidden]),#draw:not([hidden]),#plo:not([hidden]){overflow:hidden}
+@media (max-height:780px){#game .felt,#draw .felt,#plo .felt{min-height:190px}}
 [style*="c8102e" i],[style*="c23b2e" i],[style*="rgb(200, 16, 46)"],[style*="rgb(194, 59, 46)"]{color:var(--bad)!important}
 .dopt.dbad{color:var(--bad)}
 
@@ -1004,7 +1004,7 @@ svg text{font-family:var(--body);font-size:12px}
 }
 #game #c-rb .raisebox .presets{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px}
 @media (max-height:780px),(max-width:380px){#game #c-rb .raisebox{left:92px}}
-#draw .hero{height:248px;flex:none;overflow:hidden}
+#draw .hero,#plo .hero{height:248px;flex:none;overflow:hidden}
 #game #c-rb .raisebox{left:112px}
 #game #c-rb .raisebox .presets button,#game #c-rb .raisebox .steps button{height:44px;min-height:44px;padding:0 1px}
 @media (max-height:780px),(max-width:380px){#game #c-rb .raisebox{left:82px}}
@@ -1019,6 +1019,25 @@ svg text{font-family:var(--body);font-size:12px}
 #l-tabs button[data-v="settings"]{position:relative;background:none}
 #l-tabs button[data-v="settings"]::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-12px 0 0 -11px;background:var(--gear) 0 0/22px 22px no-repeat}
 #l-tabs button[data-v="settings"][aria-pressed="true"]::after{background-image:var(--gear-on)}
+
+/* PLO table: the draw stage plus a board and four hole cards */
+#plo .board{height:52px;margin-bottom:2px}
+#po-hcards{display:flex;justify-content:center;gap:4px;margin-bottom:6px;transition:opacity .2s}
+#po-hcards.plfold{opacity:.45}
+.plc{cursor:default}
+#po-hcards .fc.lg{width:56px;height:80px}
+#po-hcards .fc.lg .pc.lg{width:56px;height:80px;--cw:56px;--ch:80px;--deck:var(--deck-ld);--bk:var(--back-ld)}
+#plo .seat .pls.face{z-index:3;transform:translateY(-6px)}
+#plo .seat .pls.face .pc{margin-left:-5px}#plo .seat .pls.face .pc:first-child{margin-left:0}
+.seat .pls .pc{margin-left:-12px}.seat .pls .pc:first-child{margin-left:0}
+.plinfo{justify-content:center;text-align:center}
+.plhead{display:flex;flex:none;width:110px;justify-content:center;padding-top:4px}.plhead .pc{margin-left:-12px}.plhead .pc:first-child{margin-left:0}
+.plhead .pc:nth-child(1){transform:rotate(-12deg) translateY(4px)}.plhead .pc:nth-child(2){transform:rotate(-4deg)}.plhead .pc:nth-child(3){transform:rotate(4deg)}.plhead .pc:nth-child(4){transform:rotate(12deg) translateY(4px)}
+.plsum{border-radius:14px;padding:8px 12px;margin-bottom:8px;font-size:.92rem;text-align:center}
+.plrec{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+.plrc{display:flex;gap:2px;flex:none}
+.plrt{flex:1 1 auto;min-width:0}
+.plrn{flex:none;text-align:right}
 </style>
 <style id="looks"></style>
 <style id="pbcss">
@@ -1094,7 +1113,7 @@ svg text{font-family:var(--body);font-size:12px}
       <h1>Hold'em Table</h1>
     </header>
     <div class="panel glass prof" id="l-prof"></div>
-    <div class="seg ltabs" id="l-tabs"><button data-v="circuit">Circuit</button><button data-v="hu">Heads-up</button><button data-v="cash">Cash</button><button data-v="draw">Draw</button><button data-v="career">Career</button><button data-v="settings">Settings</button></div>
+    <div class="seg ltabs" id="l-tabs"><button data-v="circuit">Circuit</button><button data-v="hu">Heads-up</button><button data-v="cash">Cash</button><button data-v="draw">Draw</button><button data-v="plo">PLO</button><button data-v="career">Career</button><button data-v="settings">Settings</button></div>
     <div id="l-body"></div>
   </section>
 
@@ -1112,6 +1131,21 @@ svg text{font-family:var(--body);font-size:12px}
     </div>
     <div class="hero glass" id="dw-hero"><div style="width:100%"><div id="dw-hcards"></div><div class="hinfo"><span class="hav" id="dw-hav"></span><div><div class="stk" id="dw-hstack"></div><div class="sub" id="dw-hsub"></div><div class="act" id="dw-hact"></div><div class="gcrow" id="dw-gc" aria-live="polite"></div></div></div></div></div>
     <div class="controls" id="dw-controls"></div>
+  </section>
+  <section id="plo" hidden>
+    <div class="topbar glass">
+      <button class="btn ghost pill" id="po-leave">Lobby</button>
+      <div class="info" id="po-info"></div>
+      <button class="btn brass pill" id="po-help">Rules</button>
+    </div>
+    <div class="felt" id="po-felt">
+      <div class="feltbg" id="po-feltbg"></div>
+      <div class="logo" id="po-logo"></div>
+      <div class="dealer" id="po-dealer">D</div>
+      <div class="center"><div class="board" id="po-board"></div><div class="pot" id="po-pot"></div><div class="status" id="po-status" aria-live="polite"></div></div>
+    </div>
+    <div class="hero glass" id="po-hero"><div style="width:100%"><div id="po-hcards"></div><div class="hinfo"><span class="hav" id="po-hav"></span><div><div class="stk" id="po-hstack"></div><div class="sub" id="po-hsub"></div><div class="act" id="po-hact"></div></div></div></div></div>
+    <div class="controls" id="po-controls"></div>
   </section>
   <section id="game" hidden>
     <div class="topbar glass">
@@ -1669,6 +1703,7 @@ function save(){try{
   /* a hand in progress keeps its chips in a pot that is not saved, so a refresh must not save the stacks as they are mid-hand: save the hand-start stacks (the hand is voided) */
   if(sn&&sn.players&&sn.players.length===T.players.length)swaps.push([T.players,sn.players.map(function(q){return q.stack;})]);
   if(DW&&S.draw===DW&&DWH&&!DWH.done&&DWSNAP&&DWSNAP.length===DW.players.length)swaps.push([DW.players,DWSNAP]);
+  if(typeof PL!=="undefined"&&PL&&S.plo===PL&&PLH&&!PLH.done&&PLSNAP&&PLSNAP.length===PL.players.length)swaps.push([PL.players,PLSNAP]);
   var cur=swaps.map(function(w){return w[0].map(function(q){return q.stack;});});
   swaps.forEach(function(w){w[0].forEach(function(q,i){q.stack=w[1][i];});});
   try{localStorage.setItem(KEY,JSON.stringify(S));}finally{swaps.forEach(function(w,k){w[0].forEach(function(q,i){q.stack=cur[k][i];});});}
@@ -6677,18 +6712,275 @@ function seg(id,key){
   $(id).querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",S.settings[key]===b.dataset.v?"true":"false");
     b.onclick=function(){S.settings[key]=b.dataset.v;save();renderLobby();};});
 }
+/* ===== Pot-Limit Omaha: a straight play mode. No coaching or grading during the hand; every hand is tracked so you can see how you do. ===== */
+var PL=null,PLH=null,PLSNAP=null,PL_SEATS=[],PL_SLOTS=[],PL_TOK=0,PL_T=null,PL_BT=null;
+function plSched(ms){clearTimeout(PL_T);PL_T=setTimeout(plLoop,ms);}
+var PLSTAKES=[
+ {id:"pl1",n:"$1/$2",title:"Basement PLO",sb:1,bb:2,buy:200,req:1,arch:["limper","station","whale","nit","tag"],venue:"Friday night Omaha in somebody's basement",look:{table:"walnut",atm:"library"},art:"home"},
+ {id:"pl2",n:"$2/$5",title:"Card Room PLO",sb:2,bb:5,buy:500,req:1,arch:["station","limper","tag","nit","maniac"],venue:"The Omaha game in the back of the card room",look:{table:"classic",atm:"backroom"},art:"anchor"},
+ {id:"pl3",n:"$5/$10",title:"Riverboat PLO",sb:5,bb:10,buy:1000,req:3,arch:["tag","lag","station","nit","maniac"],venue:"Upper deck of a paddlewheel casino",look:{table:"vegas",atm:"riverboat"},art:"river"},
+ {id:"pl4",n:"$25/$50",title:"Desert Palace PLO",sb:25,bb:50,buy:5000,req:6,arch:["tag","lag","whale","nit","maniac"],venue:"The high limit room at the Desert Palace",look:{table:"desert",atm:"saloon"},art:"desert"},
+ {id:"pl5",n:"$100/$200",title:"Riviera PLO",sb:100,bb:200,buy:20000,req:10,arch:["lag","tag","shark","whale","maniac"],venue:"A private room on the Riviera",look:{table:"royal",atm:"monte"},art:"monte"},
+ {id:"pl6",n:"$1,000/$2,000",title:"Macau PLO",sb:1000,bb:2000,buy:200000,req:14,arch:["whale","whale","shark","lag","tag"],venue:"The Lotus Palace VIP room. Macau loves big Omaha pots.",look:{table:"onyx",atm:"penthouse"},art:"macau"},
+ {id:"pl7",n:"$10,000/$20,000",title:"The Big Omaha Game",sb:10000,bb:20000,buy:2000000,req:16,arch:["whale","shark","shark","lag","maniac"],venue:"The biggest Omaha game anywhere",look:{table:"onyx",atm:"penthouse"},art:"hs1"}];
+function plStake(id){return PLSTAKES.find(function(s){return s.id===id;})||PLSTAKES[0];}
+function plStats(){var s=S.ploStats=S.ploStats||{};["hands","net","bbNet","vpip","pfr","sd","sdw","won","big","flops"].forEach(function(k){if(typeof s[k]!=="number")s[k]=0;});["curve","sess","recent"].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});return s;}
+
+/* ---- hand math: exactly two hole cards plus exactly three board cards ---- */
+var PL_H2=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],PL_B3=[],PL_BUF=[0,0,0,0,0];
+(function(){for(var i=0;i<5;i++)for(var j=i+1;j<5;j++)for(var k=j+1;k<5;k++)PL_B3.push([i,j,k]);})();
+function plEval(h,b){var best=-1,n=b.length;for(var x=0;x<6;x++){var a=PL_H2[x];PL_BUF[0]=h[a[0]];PL_BUF[1]=h[a[1]];
+  for(var y=0;y<10;y++){var t=PL_B3[y];if(t[2]>=n)continue;PL_BUF[2]=b[t[0]];PL_BUF[3]=b[t[1]];PL_BUF[4]=b[t[2]];var v=evaluate(PL_BUF);if(v>best)best=v;}}return best;}
+function plBest(h,b){var best=-1,cs=null,n=b.length;for(var x=0;x<6;x++){var a=PL_H2[x];for(var y=0;y<10;y++){var t=PL_B3[y];if(t[2]>=n)continue;var c5=[h[a[0]],h[a[1]],b[t[0]],b[t[1]],b[t[2]]],v=evaluate(c5);if(v>best){best=v;cs=c5;}}}return {v:best,cards:cs||[]};}
+/* starting-hand score: a linear fit of 15 hand features to simulated equity against three random hands (3,200 hands x 500 runouts, R^2 0.86,
+   which is the most the simulation noise allows), then mapped to a percentile of all 270,725 starting hands. Used only by the bots. */
+function plFeat(h){var cnt=[0,0,0,0,0,0,0,0,0,0,0,0,0],sc=[0,0,0,0],i,r,j;
+  for(i=0;i<4;i++){cnt[h[i]>>2]++;sc[h[i]&3]++;}
+  var ss=sc.slice().sort(function(a,b){return b-a;}),ds=ss[0]===2&&ss[1]===2?1:0,single=ss[0]===2&&ss[1]<2?1:0,three=ss[0]>=3?1:0,sAce=0,sKing=0;
+  for(i=0;i<4;i++){var su=h[i]&3;if(sc[su]>=2&&(h[i]>>2)===12)sAce=1;}
+  for(i=0;i<4;i++){var su2=h[i]&3;if(sc[su2]>=2&&(h[i]>>2)===11){var hasA=false;for(j=0;j<4;j++)if((h[j]&3)===su2&&(h[j]>>2)===12)hasA=true;if(!hasA)sKing=1;}}
+  var pairSum=0,nPair=0,aa=0,trips=0,hi=0,bw=0,U=[];
+  for(r=12;r>=0;r--){if(cnt[r]>=2){nPair++;pairSum+=(r+1)/13;if(r===12)aa=1;}if(cnt[r]>=3)trips=1;if(cnt[r]){U.push(r);hi+=cnt[r]*(r+1)/13;if(r>=8)bw+=cnt[r];}}
+  var Ux=U.slice();if(cnt[12])Ux.push(-1);
+  var conn=0,run=0;for(var lo=-1;lo<=8;lo++){var c=0;for(i=0;i<Ux.length;i++)if(Ux[i]>=lo&&Ux[i]<=lo+4)c++;conn+=c*(c-1)/2;if(c===4)run=1;}
+  var dang=0;for(i=0;i<U.length;i++){var u=U[i];if(cnt[u]>=2)continue;var near=u===12;for(var k=0;k<Ux.length;k++){if(Ux[k]!==u&&Math.abs(Ux[k]-u)<=4&&!(u===12&&Ux[k]===-1))near=true;}if(!near)dang++;}
+  return [1,ds,single,three,sAce,sKing,nPair,pairSum,aa,trips,hi,bw,conn,run,dang];}
+var PL_W=[0.0818,0.0882,0.0326,0.0237,0.0135,0.005,0.0216,0.0334,0.0139,-0.0813,0.0394,0.0071,0.0041,0.0011,-0.0015];
+var PL_Q=[0.0535,0.1662,0.1779,0.1844,0.1905,0.1932,0.1958,0.1974,0.1991,0.2019,0.2036,0.2048,0.2065,0.2082,0.2095,0.211,0.2125,0.2137,0.215,0.2161,0.2177,0.2193,0.2206,0.2212,0.2222,0.2233,0.2247,0.2257,0.2267,0.2277,0.2282,0.2289,0.2297,0.2307,0.2316,0.2326,0.2333,0.2338,0.2348,0.2356,0.2368,0.2379,0.2389,0.2398,0.2409,0.2418,0.2431,0.2439,0.2449,0.2455,0.2469,0.2478,0.2486,0.2495,0.2505,0.2515,0.2523,0.2533,0.2548,0.2558,0.2571,0.2581,0.2591,0.2602,0.2611,0.2626,0.2638,0.2651,0.2662,0.2683,0.2695,0.2715,0.2726,0.2743,0.2762,0.2789,0.2802,0.2818,0.2834,0.2855,0.2874,0.2891,0.2913,0.2938,0.2964,0.2984,0.3018,0.3034,0.306,0.3082,0.3111,0.3152,0.3182,0.3206,0.3249,0.3301,0.3374,0.3446,0.3536,0.3744,0.4335];
+function plScore(h){var f=plFeat(h),s=0;for(var i=0;i<f.length;i++)s+=f[i]*PL_W[i];return s;}
+function plPct(h){var s=plScore(h),q=PL_Q;if(s<=q[0])return 0;if(s>=q[100])return 1;var lo=0,hi=100;while(hi-lo>1){var m=(lo+hi)>>1;if(q[m]<=s)lo=m;else hi=m;}return (lo+(s-q[lo])/(q[hi]-q[lo]))/100;}
+function plShape(h){var f=plFeat(h),a=[];a.push(f[1]?"Double-suited":f[2]?"Suited":f[3]?"Three of one suit":"No two suited");if(f[13])a.push("rundown");
+  var cnt={};h.forEach(function(c){cnt[c>>2]=(cnt[c>>2]||0)+1;});Object.keys(cnt).map(Number).sort(function(x,y){return y-x;}).forEach(function(r){if(cnt[r]===2)a.push("pair of "+RN[r]);});return a.join(", ");}
+function plHandName(h,b){return b.length>=3?handName(plEval(h,b)):plShape(h);}
+function plTxt(cs){return cs.map(function(c){return (rankCh(c)==="T"?"10":rankCh(c))+SYM[suitCh(c)];}).join(" ");}
+
+/* ---- table setup ---- */
+function plSit(id,resume){if(!resume){var st=plStake(id),why=lockReason(st.req,st.buy);if(why)return toast(why);S.bankroll-=st.buy;var ps=[{name:"You",hero:true,stack:st.buy,skill:"hero",out:false}],taken=["You"];
+    shuffle(st.arch.slice()).forEach(function(k){var b=archBot(k,st.buy,taken);taken.push(b.name);ps.push(b);});
+    S.plo={stake:st.id,players:ps,button:rnd(6),sb:st.sb,bb:st.bb,buy:st.buy,handNo:0,sess:{start:Date.now(),hands:0,net:0}};save();}
+  PL=S.plo;if(!PL.sess)PL.sess={start:Date.now(),hands:0,net:0};plEnter();}
+function plEnter(){$("lobby").hidden=true;$("game").hidden=true;$("draw").hidden=true;$("plo").hidden=false;window.scrollTo({top:0});var st=plStake(PL.stake),L=look(),t=byId(TABLES,st.look.table)||TABLES[0],a=byId(ATMOS,st.look.atm)||ATMOS[0];
+  if(!S.settings.venueLooks){t=byId(TABLES,L.table)||TABLES[0];a=byId(ATMOS,L.atm)||ATMOS[0];}if(!okItem(t))t=TABLES[0];if(!okItem(a))a=ATMOS[0];
+  PX.room(a,!!L.fx);PX.table($("po-feltbg"),t);var f=$("po-felt");f.style.setProperty("--felt-text",t.text||"#EEF5F0");f.style.setProperty("--chip",t.chip||"#E9B949");f.style.setProperty("--chip-text",t.chipText||"#1B1408");$("po-logo").textContent="POT-LIMIT OMAHA";
+  plSeats();PLH=null;plStart();}
+function plSeats(){PL_SEATS.forEach(function(el){if(el)el.remove();});PL_SEATS=[];var felt=$("po-felt");
+  for(var i=1;i<6;i++){var el=document.createElement("div");el.className="seat";el.setAttribute("style",css(SEATPOS[i]));
+    el.innerHTML="<div class='bw'></div><div class='scards dws pls'></div><div class='plate' role='button' tabindex='0' aria-label='Player profile'><div class='av'></div><div class='meta'><div class='nm'></div><div class='stk'></div><div class='hud'></div></div></div><div class='tag'></div><div class='betw'></div>";felt.appendChild(el);PL_SEATS[i]=el;
+    (function(ix){var pl=el.querySelector(".plate");pl.onclick=function(){plPlayer(ix);};pl.onkeydown=function(e){if(e.key==="Enter")pl.onclick();};})(i);}
+  var bd=$("po-board");bd.innerHTML="";PL_SLOTS=[];for(var k=0;k<5;k++){var sl=document.createElement("div");sl.className="slot";bd.appendChild(sl);PL_SLOTS[k]=sl;}}
+function plLive(){return PLH.seats.filter(function(i){return !PLH.s[i].folded;});}
+function plCanAct(i){var s=PLH.s[i];return !s.folded&&!s.allin;}
+function plNext(from,list){for(var k=1;k<=6;k++){var j=(from+k)%6;if(list.indexOf(j)>=0)return j;}return from;}
+function plLog(t){PLH.log.push(t);PLH.status=t;}
+function plPut(i,amt){var p=PL.players[i],s=PLH.s[i];amt=Math.max(0,Math.min(amt,p.stack));p.stack-=amt;s.sb+=amt;s.tot+=amt;if(p.stack<=0)s.allin=true;}
+function plPot(){return PLH.seats.reduce(function(a,i){return a+PLH.s[i].tot;},0);}
+function plStart(){if(PLH&&!PLH.done)return;PL_TOK++;clearTimeout(PL_T);clearTimeout(PL_BT);
+  var st=plStake(PL.stake);PL.players.forEach(function(p,i){if(!p.hero&&p.stack<=0){PL.players[i]=archBot(pick(st.arch),PL.buy,PL.players.map(function(q){return q.name;}));}});
+  if(PL.players[0].stack<=0){return showModal("<h2>You're out of chips</h2><p>Rebuy for "+money(PL.buy)+" from your bankroll ("+money(S.bankroll)+"), or head back to the lobby.</p>",[["Rebuy "+money(PL.buy),function(){if(S.bankroll<PL.buy){toast("Not enough in your bankroll.");return plExit();}S.bankroll-=PL.buy;PL.players[0].stack=PL.buy;save();plStart();},"brass"],["Lobby",function(){plExit();},"ghost"]]);}
+  var seats=[0,1,2,3,4,5].filter(function(i){return PL.players[i].stack>0;});PL.button=plNext(PL.button,seats);
+  var deck=shuffle(Array.from({length:52},function(_,k){return k;})),sbI=plNext(PL.button,seats),bbI=plNext(sbI,seats);
+  PLSNAP=PL.players.map(function(q){return q.stack;});
+  PLH={id:PL_TOK,seats:seats,s:{},deck:deck,board:[],street:0,cur:0,minR:PL.bb,toAct:0,done:false,log:[],status:"",sbI:sbI,bbI:bbI,heroStart:PL.players[0].stack,raises:0,lastAgg:-1,pfa:-1,winners:{},showdown:false,acts:[],vp:false,pr:false,best:{}};
+  seats.forEach(function(i){PLH.s[i]={cards:deck.splice(0,4),folded:false,allin:false,sb:0,tot:0,acted:false,label:""};});
+  plPut(sbI,PL.sb);plPut(bbI,PL.bb);PLH.cur=PL.bb;PLH.s[sbI].label="SB";PLH.s[bbI].label="BB";PLH.toAct=plNext(bbI,seats);
+  plLog("Hand "+(PL.handNo+1)+". "+(PL.button===0?"You have":PL.players[PL.button].name+" has")+" the button.");sfx("deal");plRender();plControls();plSched(450);}
+/* pot limit: the most you can raise to is the current bet, plus the call, plus everything in the pot after the call */
+function plLegal(i){var p=PL.players[i],s=PLH.s[i],toCall=Math.max(0,Math.min(PLH.cur-s.sb,p.stack)),cap=s.sb+p.stack,potMax=PLH.cur+plPot()+(PLH.cur-s.sb),
+    maxTo=Math.min(cap,potMax),minTo=Math.min(cap,PLH.cur===0?PL.bb:PLH.cur+PLH.minR),others=PLH.seats.filter(function(j){return j!==i&&plCanAct(j);}).length;
+  return {toCall:toCall,minTo:Math.min(minTo,maxTo),maxTo:maxTo,canRaise:cap>PLH.cur&&others>0,potMax:potMax};}
+function plLoop(){if(!PLH||PLH.done)return;if(plLive().length===1)return plWin();
+  var found=-1;for(var k=0;k<6;k++){var j=(PLH.toAct+k)%6;if(PLH.seats.indexOf(j)<0)continue;var s=PLH.s[j];if(plCanAct(j)&&(!s.acted||s.sb<PLH.cur)){found=j;break;}}
+  if(found<0)return plEndStreet();
+  if(PLH.seats.filter(plCanAct).length===1&&PLH.s[found].sb>=PLH.cur)return plEndStreet();
+  PLH.toAct=found;plRender();
+  if(found===0&&!PL.auto){plControls();sfx("turn");buzz(25);return;}
+  plControls();
+  var tok=PLH.id,delay={slow:1100,normal:650,fast:250}[S.settings.speed]||650,d=plBot(found);
+  clearTimeout(PL_BT);PL_BT=setTimeout(function(){if(!PLH||PLH.id!==tok||PLH.done||PLH.toAct!==found)return;plAct(found,d[0],d[1]);},delay);}
+function plAct(i,a,to){if(!PLH||PLH.done)return;var s=PLH.s[i],p=PL.players[i],L=plLegal(i),nm=p.hero?"You":p.name;
+  if(a==="fold"&&L.toCall===0)a="check";
+  if(a==="raise"&&!L.canRaise)a=L.toCall?"call":"check";
+  var cur0=PLH.cur;
+  if(a==="fold"){s.folded=true;s.label="Fold";plLog(nm+(p.hero?" fold.":" folds."));sfx("fold");}
+  else if(a==="check"){s.label="Check";plLog(nm+(p.hero?" check.":" checks."));sfx("check");}
+  else if(a==="call"){plPut(i,L.toCall);s.label=s.allin?"All in":"Call";plLog(nm+(p.hero?" call ":" calls ")+money(s.sb)+(s.allin?", all in.":"."));sfx("chip");if(i===0&&PLH.street===0)PLH.vp=true;}
+  else{to=Math.round(Math.max(L.minTo,Math.min(to,L.maxTo)));var was=PLH.cur===0;plPut(i,to-s.sb);
+    if(s.sb>PLH.cur){var inc=s.sb-PLH.cur;if(inc>=PLH.minR){PLH.minR=inc;PLH.seats.forEach(function(j){if(j!==i)PLH.s[j].acted=false;});}PLH.cur=s.sb;PLH.raises++;PLH.lastAgg=i;if(PLH.street===0)PLH.pfa=i;}
+    s.label=s.allin?"All in":(was?"Bet":"Raise");plLog(nm+(p.hero?(was?" bet ":" raise to "):(was?" bets ":" raises to "))+money(s.sb)+(to>=L.potMax&&!s.allin?" (pot)":"")+(s.allin?", all in.":"."));sfx("chip");
+    if(i===0&&PLH.street===0){PLH.vp=true;PLH.pr=true;}}
+  PLH.acts.push({i:i,st:PLH.street,a:a,cur:cur0,pot:plPot()});
+  s.acted=true;PLH.toAct=(i+1)%6;plRender();plControls();plSched(140);}
+function plEndStreet(){PLH.seats.forEach(function(i){var s=PLH.s[i];s.sb=0;s.acted=false;if(!s.folded&&!s.allin)s.label="";});PLH.cur=0;PLH.minR=PL.bb;PLH.raises=0;
+  if(PLH.street===3)return plShowdown();
+  if(PLH.street===0&&!PLH.s[0].folded&&PLH.seats.indexOf(0)>=0)PLH.sawFlop=true;
+  PLH.street++;PLH.deck.pop();var n=PLH.street===1?3:1;for(var k=0;k<n;k++)PLH.board.push(PLH.deck.pop());
+  var runout=plLive().filter(plCanAct).length<2;if(runout)PLH.tabled=true;
+  plLog(["","Flop","Turn","River"][PLH.street]+": "+plTxt(PLH.board.slice(PLH.street===1?0:PLH.board.length-1))+(runout&&PLH.street===1?". Cards up, all in.":"."));
+  var f=-1,b=PL.button;for(var q=0;q<6;q++){b=(b+1)%6;if(PLH.seats.indexOf(b)>=0&&plCanAct(b)){f=b;break;}}PLH.toAct=f<0?PL.button:f;
+  plRender();plControls();plSched(runout?1100:500);}
+
+/* ---- bots ---- */
+function plClamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function plRaise(i,to){var L=plLegal(i);if(!L.canRaise||L.maxTo<=PLH.cur)return L.toCall?["call"]:["check"];to=Math.round(plClamp(to,L.minTo,L.maxTo));if(to>=L.maxTo*0.8&&L.maxTo>=PL.players[i].stack+PLH.s[i].sb-1)to=L.maxTo;return ["raise",to];}
+function plSize(i,frac){var L=plLegal(i),inc=L.potMax-PLH.cur;return PLH.cur+Math.max(PL.bb,inc*frac);}
+/* what each opponent has shown this hand: how strong a hand their actions suggest (used to sample their cards) */
+function plReq(j){var pre=0,post=0,bets=0;PLH.acts.forEach(function(x){if(x.i!==j)return;if(x.st===0){if(x.a==="raise")pre=Math.max(pre,x.cur>PL.bb?0.8:0.55);else if(x.a==="call"&&x.cur>PL.bb)pre=Math.max(pre,0.4);return;}
+    if(x.a==="raise"){bets++;post=Math.max(post,x.cur>0?(x.st>=2?3:2):(x.st>=3?2:1));}else if(x.a==="call")post=Math.max(post,x.st>=3?2:1);});if(bets>=2)post=Math.max(post,3);return {pre:pre,post:Math.min(3,post)};}
+function plFits(h,bd,rq){if(rq.pre&&plPct(h)<rq.pre)return false;if(!rq.post||bd.length<3)return true;
+  var cat=catOf(plEval(h,bd)),bump=catOf(evaluate(bd))>=1?1:0,need=rq.post+bump;if(cat>=need)return true;
+  if(bd.length<5&&rq.post<=2){var hs=[0,0,0,0],bs=[0,0,0,0];h.forEach(function(c){hs[c&3]++;});bd.forEach(function(c){bs[c&3]++;});for(var u=0;u<4;u++)if(hs[u]>=2&&bs[u]>=2&&cat<5)return true;}
+  return false;}
+function plEq(i,iters){var me=PLH.s[i].cards,bd=PLH.board,opp=plLive().filter(function(j){return j!==i;}),n=opp.length;if(!n)return 1;
+  var dead=new Uint8Array(52);me.forEach(function(c){dead[c]=1;});bd.forEach(function(c){dead[c]=1;});
+  var pools=opp.map(function(j){var rq=plReq(j),pool=[],tries=0;while(pool.length<36&&tries<500){tries++;var h=[];while(h.length<4){var c=rnd(52);if(!dead[c]&&h.indexOf(c)<0)h.push(c);}if(plFits(h,bd,rq)||tries>420)pool.push(h);}return pool;});
+  var used=new Uint8Array(52),win=0,done=0;
+  for(var it=0;it<iters;it++){used.set(dead);var hs=[],ok=true;
+    for(var k=0;k<n&&ok;k++){var h=null;for(var t=0;t<8;t++){var cand=pools[k][rnd(pools[k].length)];if(!used[cand[0]]&&!used[cand[1]]&&!used[cand[2]]&&!used[cand[3]]){h=cand;break;}}if(!h){ok=false;break;}h.forEach(function(c){used[c]=1;});hs.push(h);}
+    if(!ok)continue;var full=bd.slice();while(full.length<5){var c2=rnd(52);if(!used[c2]){used[c2]=1;full.push(c2);}}
+    var mv=plEval(me,full),best=-1,ties=0;for(k=0;k<n;k++){var v=plEval(hs[k],full);if(v>best){best=v;ties=0;}if(v===best)ties++;}
+    done++;if(mv>best)win++;else if(mv===best)win+=1/(ties+1);}
+  return done?win/done:1/(n+1);}
+function plBot(i){var p=PL.players[i],s=PLH.s[i],st=styleOf(p),L=plLegal(i),pot=plPot(),r=RNG(),agg=st.agg,sticky=st.sticky,bluff=st.bluff;
+  if(PLH.street===0){var pos=(i-PL.button+6)%6,base=[0.42,0.34,0.38,0.16,0.21,0.28][pos],width=plClamp(base*(1+st.loose*0.07),0.05,0.9),pc=plPct(s.cards);
+    if(plFeat(s.cards)[8])pc=Math.max(pc,0.93);
+    var rs=plClamp(0.18+0.55*(agg-0.55),0.08,0.95),open=PLH.raises===0;
+    if(open){if(pc>=1-width*rs)return plRaise(i,plSize(i,st.sizing==="small"?0.7:1));if(pc>=1-width)return L.toCall?["call"]:["check"];return L.toCall?["fold"]:["check"];}
+    var many=PLH.raises>1,deep=L.toCall>(p.stack+s.sb)*0.25,callW=width*(0.5+sticky*3+(pos===2?0.15:0))/(many?2.4:1)/(deep?1.6:1),reW=width*0.1*agg/(many?2.5:1);
+    if(pc>=1-reW||(plFeat(s.cards)[8]&&r<0.5*agg))return plRaise(i,plSize(i,1));if(pc>=1-callW)return ["call"];return ["fold"];}
+  var opp=plLive().length-1,e=plEq(i,PLH.street===3?110:150),rel=e*(opp+1),need=L.toCall/(pot+L.toCall),z=st.sizing,
+    sz=function(strong){return z==="small"?0.45:z==="big"?0.95:z==="polar"?(strong?1:0.45):0.6+0.25*RNG();},bet=function(f){return plRaise(i,pot*f);};
+  if(L.toCall===0){
+    if(rel>=1.5||e>=0.62){if(PLH.street<3&&RNG()<st.trap*0.5)return ["check"];if(r<0.45+0.4*agg)return bet(sz(true));return ["check"];}
+    if(PLH.street<3&&rel>=0.95&&r<0.28*agg)return bet(sz(false));
+    if(PLH.pfa===i&&PLH.street===1&&opp<=2&&r<0.32*agg)return bet(sz(false));
+    if(opp===1&&r<0.06*bluff)return bet(sz(false));
+    return ["check"];}
+  var implied=PLH.street<3?0.04:0;
+  if((rel>=2.1&&e>=0.55)||e>=0.75){if(r<0.3+0.35*agg)return plRaise(i,L.maxTo);return ["call"];}
+  if(e>=need-implied-sticky*0.8)return ["call"];
+  if(opp===1&&PLH.street<3&&r<0.025*bluff)return plRaise(i,L.maxTo);
+  return ["fold"];}
+
+/* ---- end of hand ---- */
+function plWin(){var w=plLive()[0],pot=plPot();PL.players[w].stack+=pot;PLH.winners={};PLH.winners[w]=pot;plLog((w===0?"You win ":PL.players[w].name+" wins ")+money(pot)+".");plEnd();}
+function plShowdown(){PLH.showdown=true;PLH.tabled=true;var live=plLive(),vals={};live.forEach(function(i){var b=plBest(PLH.s[i].cards,PLH.board);vals[i]=b.v;PLH.best[i]=b.cards;});PLH.vals=vals;
+  var levels=[];PLH.seats.forEach(function(i){var t=PLH.s[i].tot;if(t>0&&levels.indexOf(t)<0)levels.push(t);});levels.sort(function(a,b){return a-b;});var prev=0;PLH.winners={};
+  levels.forEach(function(lv){var amt=0;PLH.seats.forEach(function(i){amt+=Math.max(0,Math.min(PLH.s[i].tot,lv)-prev);});var el=live.filter(function(i){return PLH.s[i].tot>=lv;});if(!el.length)el=live;
+    var best=Math.max.apply(null,el.map(function(i){return vals[i];})),ws=el.filter(function(i){return vals[i]===best;});
+    ws.forEach(function(i,k){var share=Math.floor(amt/ws.length)+(k===0?amt-Math.floor(amt/ws.length)*ws.length:0);PL.players[i].stack+=share;PLH.winners[i]=(PLH.winners[i]||0)+share;});prev=lv;});
+  var top=Object.keys(PLH.winners).map(Number).filter(function(i){return PLH.winners[i]>0;}).sort(function(a,b){return vals[b]-vals[a];})[0];
+  if(top===undefined)top=live[0];var split=Object.keys(PLH.winners).filter(function(i){return vals[i]===vals[top]&&PLH.winners[i]>0;}).length>1;
+  plLog((split?"Split pot":(top===0?"You win":PL.players[top].name+" wins"))+" with "+handName(vals[top])+".");plEnd();}
+function plEnd(){PLH.done=true;PL.handNo++;var inH=PLH.seats.indexOf(0)>=0,hs=PLH.s[0];
+  if(inH){var net=PL.players[0].stack-PLH.heroStart,bbn=net/PL.bb,st=plStats();st.hands++;st.net+=net;st.bbNet+=bbn;if(PLH.vp)st.vpip++;if(PLH.pr)st.pfr++;if(PLH.sawFlop)st.flops++;
+    if(PLH.winners[0])st.won++;if(PLH.showdown&&!hs.folded){st.sd++;if(PLH.winners[0])st.sdw++;}if(PLH.winners[0]&&bbn>st.big)st.big=Math.round(bbn*10)/10;
+    st.curve.push(Math.round(st.bbNet*10)/10);if(st.curve.length>800)st.curve=st.curve.filter(function(_,k){return k%2===1;});
+    var res=PLH.winners[0]?(net<=0?"Won part of the pot":PLH.showdown?"Won at showdown":"Won, no showdown"):hs.folded?"Folded "+["before the flop","on the flop","on the turn","on the river"][plFoldStreet()]:"Lost at showdown";
+    st.recent.unshift({c:hs.cards.slice(),b:PLH.board.slice(),net:Math.round(net),bb:Math.round(bbn*10)/10,r:res,hn:PLH.showdown&&!hs.folded?handName(PLH.vals[0]):"",at:plStake(PL.stake).n});if(st.recent.length>40)st.recent.length=40;
+    PL.sess.hands++;PL.sess.net+=net;if(PLH.winners[0]){sfx("win");buzz([30,40,30]);}}
+  save();plRender();plControls();}
+function plFoldStreet(){for(var k=PLH.acts.length-1;k>=0;k--){if(PLH.acts[k].i===0&&PLH.acts[k].a==="fold")return PLH.acts[k].st;}return 0;}
+function plSessFinish(){var x=PL&&PL.sess;if(!x||!x.hands)return;var st=plStats();st.sess.unshift({d:today(),where:plStake(PL.stake).title+" "+plStake(PL.stake).n,hands:x.hands,net:Math.round(x.net),bb100:+(x.net/PL.bb/x.hands*100).toFixed(1),mins:Math.max(1,Math.round((Date.now()-x.start)/60000))});if(st.sess.length>40)st.sess.length=40;}
+function plExit(){if(PL)plSessFinish();if(PL&&PL.players[0].stack>0)S.bankroll+=PL.players[0].stack;S.plo=null;PL=null;PLH=null;clearTimeout(PL_T);clearTimeout(PL_BT);save();$("plo").hidden=true;LTAB="plo";toLobby();}
+function plLeave(){if(!PL)return plExit();var mid=PLH&&!PLH.done&&PLH.seats.indexOf(0)>=0&&!PLH.s[0].folded;
+  showModal("<h2>Leave the table?</h2><p>"+(mid?"You'll fold this hand. ":"")+"Your "+money(PL.players[0].stack)+" goes back to your bankroll.</p>",[["Cash out",function(){if(mid){PLH.s[0].folded=true;PLH.done=true;}plExit();},"brass"],["Stay",function(){},"ghost"]]);}
+function plPlayer(i){var p=PL&&PL.players[i];if(!p||p.hero)return;
+  showModal("<div style='display:flex;gap:12px;align-items:center'><div class='pav'>"+avatarFor(p,"")+"</div><div><h2 style='margin:0'>"+p.name+"</h2><div class='muted'>"+(p.arch?ARCH[p.arch].n:"")+" · "+money(p.stack)+"</div></div></div><div class='tool'><div class='k'>How they play</div><div class='v' style='font-size:.92rem'>"+styleText(p)+"</div></div>",[["Close",function(){},"ghost"]]);}
+function plRules(){showModal("<h2>Pot-Limit Omaha</h2><div style='font-size:.92rem;display:grid;gap:8px'>"+
+  "<p style='margin:0'><b>Four cards, use exactly two.</b> Your hand is always two of your four cards plus three from the board. Four hearts in your hand and one on the board is not a flush. One spade in your hand and four on the board is not a flush either.</p>"+
+  "<p style='margin:0'><b>Pot limit.</b> The most you can bet is the pot. A pot raise is: call first, then raise the size of the pot after your call. The Pot button does this math for you.</p>"+
+  "<p style='margin:0'><b>Same as Hold'em:</b> blinds, the four betting rounds, and hand rankings.</p>"+
+  "<p style='margin:0'><b>What wins:</b> play hands where all four cards work together, draw to the best possible hand, and know what the best hand on the board is every street.</p></div>",[["Got it",function(){},"brass"]]);}
+
+/* ---- rendering ---- */
+function plRender(){if(!PL||!PLH)return;var W5=PLH.done&&PLH.showdown?PLH.best:null;
+  for(var i=1;i<6;i++){var p=PL.players[i],el=PL_SEATS[i],s=PLH.s[i],cls=["seat"];if(!s)cls.push("out");else if(s.folded)cls.push("folded");
+    if(!PLH.done&&PLH.toAct===i&&s&&!s.folded)cls.push("turn");if(PLH.done&&PLH.winners[i])cls.push("win");el.className=cls.join(" ");
+    var show=s&&!s.folded,face=show&&PLH.tabled,sc=el.querySelector(".scards"),wc=W5&&PLH.winners[i]?W5[i]:null,key=PLH.id+"|"+(show?(face?"f"+(wc?"w":""):"b"):"n");
+    if(sc.dataset.k!==key){sc.dataset.k=key;sc.classList.toggle("face",!!face);sc.innerHTML=show?(face?s.cards.map(function(c){return cardStatic(c,"xs",wc&&wc.indexOf(c)>=0?"w5":"");}).join(""):"<div class='pc xs back'></div><div class='pc xs back'></div><div class='pc xs back'></div><div class='pc xs back'></div>"):"";}
+    var mood=PLH.done&&PLH.winners[i]?"win":PLH.done&&PLH.showdown&&s&&!s.folded?"sad":"";setHTML(el.querySelector(".av"),p.name+"|"+mood,avatarFor(p,mood));el.querySelector(".av").className="av "+p.skill;
+    setText(el.querySelector(".nm"),p.name);setText(el.querySelector(".stk"),money(p.stack));setText(el.querySelector(".hud"),"");
+    setText(el.querySelector(".tag"),PLH.done&&PLH.winners[i]?"Wins "+money(PLH.winners[i]):s?s.label:"");
+    var bet=s&&s.sb>0&&!PLH.done?s.sb:0;setHTML(el.querySelector(".betw"),"b"+bet,bet?"<span class='bet'>"+chipPile(bet)+"<b>"+money(bet)+"</b></span>":"");}
+  var dp=DEALERPOS[PL.button],de=$("po-dealer");de.style.left=dp.left;de.style.top=dp.top;
+  var wb=null;if(W5){wb=[];Object.keys(PLH.winners).forEach(function(k){if(PLH.winners[k]>0&&W5[k])wb=wb.concat(W5[k]);});}
+  var nNew=0;for(var k=0;k<5;k++){var cd=PLH.board[k]!==undefined?PLH.board[k]:null,sl=PL_SLOTS[k],inW=wb&&cd!==null&&wb.indexOf(cd)>=0,key2=cd===null?"":(PLH.id+":"+cd+(wb?(inW?":w":":d"):""));
+    if(sl.dataset.k!==key2){var base=cd===null?"":(PLH.id+":"+cd),already=sl.dataset.k&&base&&sl.dataset.k.indexOf(base)===0;sl.dataset.k=key2;sl.className=cd===null?"slot":"slot has";
+      sl.innerHTML=cd===null?"":(already?cardStatic(cd,"sm",inW?"w5":""):flipHTML(cd,"sm",(nNew++)*0.16,""));if(cd!==null&&!already)sfx("deal");}}
+  setHTML($("po-pot"),"p"+plPot(),plPot()?chipPile(plPot(),true)+"<span>Pot "+money(plPot())+"</span>":"");setText($("po-status"),PLH.status);
+  var hs=PLH.s[0],hc=$("po-hcards"),hw=W5&&PLH.winners[0]?W5[0]:null,hk=hs?PLH.id+(hw?":w":"")+(hs.folded?":f":""):"none";
+  if(hc.dataset.k!==hk){var first=!hc.dataset.k||hc.dataset.k.split(":")[0]!==String(PLH.id);hc.dataset.k=hk;
+    hc.innerHTML=hs?hs.cards.map(function(c,j){var w=hw&&hw.indexOf(c)>=0?"w5":"";return "<span class='dwc plc'>"+(first?flipHTML(c,"lg",0.25+j*0.12,w):cardStatic(c,"lg",w))+"</span>";}).join(""):"";}
+  hc.classList.toggle("plfold",!!(hs&&hs.folded));
+  setText($("po-hstack"),money(PL.players[0].stack));setHTML($("po-hav"),"h"+JSON.stringify(heroAv()),avatarSVG(heroAv()));
+  setText($("po-hsub"),hs?plHandName(hs.cards,PLH.board):"");
+  var net=PL.players[0].stack-PLH.heroStart;
+  setText($("po-hact"),hs?(PLH.done?(PLH.winners[0]?"You win "+money(PLH.winners[0]):net<0?"This hand: −"+money(-net):"This hand: even"):(hs.sb>0?"In: "+money(hs.sb)+"  ":"")+hs.label):"");
+  var hcls="hero glass";if(!PLH.done&&PLH.toAct===0&&hs&&!hs.folded)hcls+=" turn";if(PLH.done&&PLH.winners[0])hcls+=" win";$("po-hero").className=hcls;
+  var st=plStake(PL.stake),x=PL.sess||{hands:0,net:0},bb100=x.hands?x.net/PL.bb/x.hands*100:0;
+  $("po-info").innerHTML="<b>"+st.title+"</b> · "+st.n+"<br>Session "+(x.net<0?"−":"+")+money(Math.abs(x.net))+" · "+x.hands+" hand"+(x.hands===1?"":"s")+(x.hands>=10?" · "+(bb100>=0?"+":"−")+Math.abs(bb100).toFixed(0)+" bb/100":"");}
+function plControls(){var c=$("po-controls");if(!PLH){c.dataset.k="";return c.innerHTML="";}
+  var ck=[PLH.id,PLH.street,PLH.acts.length,PLH.toAct,PLH.done,PLH.s[0]&&PLH.s[0].folded].join("|");if(c.dataset.k===ck)return;c.dataset.k=ck;
+  if(PLH.done){c.innerHTML="<div class='plsum glass'>"+plHandSummary()+"</div><div class='actions one'><button class='btn brass' id='po-next'>Deal next hand</button></div>";$("po-next").onclick=plStart;return;}
+  var hs=PLH.s[0];if(!hs||hs.folded||hs.allin||PLH.toAct!==0){c.innerHTML="<div class='waiting glass'>"+(hs&&hs.folded?"You folded. <button class='btn ghost pill' id='po-skip'>Skip to next hand</button>":hs&&hs.allin?"You're all in.":"Waiting on "+(PL.players[PLH.toAct]?PL.players[PLH.toAct].name:"the table")+"...")+"</div>";
+    if($("po-skip"))$("po-skip").onclick=plSkip;return;}
+  var L=plLegal(0),pot=plPot();
+  c.innerHTML="<div class='dwcoach glass plinfo'><span class='muted'>"+(L.toCall?"Call "+money(L.toCall)+" to win "+money(pot):"Pot "+money(pot))+" · pot-limit max "+money(L.maxTo)+"</span></div><div class='actions'><button class='btn ghost' id='po-f'"+(L.toCall?"":" disabled")+">Fold</button>"+(L.toCall?"<button class='btn primary' id='po-c'>Call "+money(L.toCall)+"</button>":"<button class='btn primary' id='po-c2'>Check</button>")+(L.canRaise&&L.maxTo>PLH.cur?"<button class='btn b-raise' id='po-r'>"+(PLH.cur>0?"Raise":"Bet")+"</button>":"")+"</div><div id='po-rz' hidden></div>";
+  $("po-f").onclick=function(){if(L.toCall)plAct(0,"fold");};if($("po-c"))$("po-c").onclick=function(){plAct(0,"call");};if($("po-c2"))$("po-c2").onclick=function(){plAct(0,"check");};
+  if($("po-r"))$("po-r").onclick=function(){var rz=$("po-rz");if(!rz.hidden){rz.hidden=true;rz.innerHTML="";return;}
+    var inc=L.potMax-PLH.cur,pre=PLH.cur>0?[["Min",L.minTo],["Half pot",PLH.cur+inc/2],["3/4 pot",PLH.cur+inc*0.75],["Pot",L.potMax]]:[["1/3",pot/3],["1/2",pot/2],["3/4",pot*0.75],["Pot",pot]];
+    pre=pre.map(function(q){return [q[0],Math.round(plClamp(q[1],L.minTo,L.maxTo))];});var amt=pre[pre.length-1][1];
+    rz.hidden=false;rz.innerHTML="<div class='raisebox glass'><div class='presets' style='grid-template-columns:repeat("+pre.length+",1fr)'>"+pre.map(function(q){return "<button data-pv='"+q[1]+"'>"+q[0]+"</button>";}).join("")+"</div><input type='range' id='po-sl' min='"+L.minTo+"' max='"+L.maxTo+"' step='1' value='"+amt+"' aria-label='Bet size'><div class='muted' style='font-size:.78rem;margin-top:4px' id='po-amt2'></div><div class='amt'><span class='muted'>"+(PLH.cur>0?"Raise to":"Bet")+" <b id='po-amt'></b></span><button class='btn b-raise' id='po-ok'>Confirm</button></div></div>";
+    var sl=$("po-sl"),upd=function(){sl.value=amt;var mine=PL.players[0].stack+PLH.s[0].sb;$("po-amt").textContent=money(amt)+(amt>=mine?" (all in)":amt>=L.potMax?" (pot)":"");$("po-amt2").textContent=(amt/PL.bb).toFixed(1).replace(".0","")+" big blinds · pot after: "+money(pot+amt-PLH.s[0].sb);};upd();
+    sl.oninput=function(){amt=+sl.value;upd();};rz.querySelectorAll("[data-pv]").forEach(function(b){b.onclick=function(){amt=+b.dataset.pv;upd();};});$("po-ok").onclick=function(){plAct(0,"raise",amt);};};}
+function plHandSummary(){var hs=PLH.s[0],net=PL.players[0].stack-PLH.heroStart,txt;if(!hs||PLH.seats.indexOf(0)<0)return "Sat out.";
+  txt=(net>0?"<b style='color:var(--good)'>+"+money(net)+"</b>":net<0?"<b style='color:var(--bad)'>−"+money(-net)+"</b>":"<b>Even</b>")+" this hand";
+  if(PLH.showdown){var sh=Object.keys(PLH.vals).map(Number).filter(function(i){return i!==0;}).map(function(i){return PL.players[i].name+": "+handName(PLH.vals[i]);});if(!hs.folded)sh.unshift("You: "+handName(PLH.vals[0]));txt+="<div class='muted' style='font-size:.8rem;margin-top:2px'>"+sh.join(" · ")+"</div>";}
+  return txt;}
+function plSkip(){var sp=S.settings.speed;S.settings.speed="fast";var tok=PLH.id;var iv=setInterval(function(){if(!PLH||PLH.id!==tok||PLH.done){clearInterval(iv);S.settings.speed=sp;}},200);}
+
+/* ---- lobby tab and results ---- */
+function plCurveSVG(pts){if(pts.length<2)return "";var all=[0].concat(pts),mn=Math.min.apply(null,all),mx=Math.max.apply(null,all),W=320,Hh=120,sx=W/(all.length-1),sy=function(v){return Hh-10-(v-mn)/((mx-mn)||1)*(Hh-20);},last=all[all.length-1];
+  var d=all.map(function(v,i){return (i?"L":"M")+(i*sx).toFixed(1)+" "+sy(v).toFixed(1);}).join(" ");
+  return "<svg viewBox='0 0 "+W+" "+Hh+"' style='width:100%;height:auto;margin-top:6px' role='img' aria-label='Running results in big blinds'><line x1='0' x2='"+W+"' y1='"+sy(0).toFixed(1)+"' y2='"+sy(0).toFixed(1)+"' stroke='currentColor' stroke-opacity='.25' stroke-dasharray='4 4'/><path d='"+d+"' fill='none' stroke='"+(last>=0?"#2E8B57":"#C23B2E")+"' stroke-width='2.5' stroke-linejoin='round'/></svg>";}
+function plPctS(a,b){return b?Math.round(a/b*100)+"%":"–";}
+function plResultsHTML(){var st=plStats();if(!st.hands)return "<div class='panel glass'><h2>Your PLO results</h2><p class='muted' style='font-size:.9rem'>Play a few hands and your results show up here: win rate, how often you play and raise, how you do at showdown, and a running graph.</p></div>";
+  var bb100=st.bbNet/st.hands*100,row=function(k,v,note){return "<tr><td>"+k+(note?"<div class='muted' style='font-size:.75rem'>"+note+"</div>":"")+"</td><td style='text-align:right'>"+v+"</td></tr>";},sgn=function(v,u){return (v>=0?"+":"−")+u(Math.abs(v));};
+  var conf=st.hands<300?"Fewer than 300 hands: PLO swings hard, so treat the win rate as a rough read.":st.hands<2000?"Win rates settle slowly in PLO. A few thousand hands gives a real read.":"";
+  return "<div class='panel glass'><div class='evtop'><div><div class='venue'>Every PLO hand you've played</div><h2>Your PLO results</h2></div><div class='tier' style='color:"+(bb100>=0?"var(--good)":"var(--bad)")+"'>"+sgn(bb100,function(v){return v.toFixed(1);})+" bb/100</div></div>"+
+    plCurveSVG(st.curve)+"<div class='muted' style='font-size:.75rem;text-align:center'>Running total in big blinds</div>"+
+    "<table class='st' style='margin-top:8px;width:100%'>"+row("Hands",st.hands.toLocaleString())+row("Net",sgn(st.net,money),"In dollars, across every stake")+row("Win rate",sgn(bb100,function(v){return v.toFixed(1);})+" bb/100","Big blinds won per 100 hands. Fair across stakes.")+
+    row("Hands you play",plPctS(st.vpip,st.hands),"Put money in before the flop. Solid PLO players: about 20 to 30%.")+row("Hands you raise first",plPctS(st.pfr,st.hands),"Raised before the flop. Close to the number above means you lead the betting.")+
+    row("Won at showdown",plPctS(st.sdw,st.sd),st.sd+" showdowns. Under 50% usually means calling too much on the river.")+row("Hands won",plPctS(st.won,st.hands))+row("Biggest pot won",st.big?st.big+" bb":"–")+"</table>"+
+    (conf?"<p class='muted' style='font-size:.8rem;margin:6px 0 0'>"+conf+"</p>":"")+"<div class='row'><button class='btn ghost' id='pl-reset'>Reset PLO results</button></div></div>";}
+function plRecentHTML(){var L=plStats().recent;if(!L.length)return "";
+  return "<div class='panel glass'><div class='evtop'><div><div class='venue'>Last "+Math.min(12,L.length)+" hands</div><h2>Recent hands</h2></div></div>"+L.slice(0,12).map(function(h){return "<div class='plrec'><div class='plrc'>"+h.c.map(function(c){return cardStatic(c,"xs","");}).join("")+"</div><div class='plrt'><b>"+h.r+"</b>"+(h.hn?" · "+h.hn:"")+"<div class='muted' style='font-size:.75rem'>"+(h.b.length?"Board "+plTxt(h.b):"No flop")+" · "+h.at+"</div></div><b class='plrn' style='color:"+(h.net>0?"var(--good)":h.net<0?"var(--bad)":"inherit")+"'>"+(h.net>0?"+":h.net<0?"−":"")+money(Math.abs(h.net))+"</b></div>";}).join("")+"</div>";}
+function plSessHTML(){var L=plStats().sess;if(!L.length)return "";
+  return "<div class='panel glass'><div class='evtop'><div><div class='venue'>Every PLO session</div><h2>Session history</h2></div></div>"+L.slice(0,12).map(function(r){return "<div style='display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.88rem'><span><b>"+r.d+"</b> · "+r.where+"<br><span class='muted'>"+r.hands+" hands · "+r.mins+" min</span></span><span style='text-align:right'><b style='color:"+(r.net>=0?"var(--good)":"var(--bad)")+"'>"+(r.net>=0?"+":"−")+money(Math.abs(r.net))+"</b><br><span class='muted'>"+r.bb100+" bb/100</span></span></div>";}).join("")+"</div>";}
+function renderPloTab(){var here=S.plo;
+  var cards=PLSTAKES.map(function(s){var cur=here&&here.stake===s.id,other=here&&!cur,lock=!cur&&lockReason(s.req,s.buy);
+    return "<div class='panel glass ev"+(lock?" locked":"")+"'>"+evArt(s.art,s.n)+"<div class='evtop'><div style='min-width:0'><div class='venue'>"+s.venue+"</div><h2>"+s.title+"</h2></div><div class='tier'>"+s.buy/s.bb+" bb</div></div>"+
+      "<div class='evmeta'>"+s.n+" · Players: "+s.arch.map(function(k){return ARCH[k].n.toLowerCase();}).join(", ")+"</div><div class='row'>"+(cur?"<button class='btn brass' data-plr='"+s.id+"'>Resume, "+money(here.players[0].stack)+" in chips</button>":other?"<div class='lock'>You're seated at "+plStake(here.stake).title+"</div>":lock?"<div class='lock'>"+lock+"</div>":"<button class='btn primary' data-pls='"+s.id+"'>Sit down, buy in "+money(s.buy)+"</button>")+"</div></div>";}).join("");
+  $("l-body").innerHTML="<div class='themehead' style=\"background:"+ART.anchor[0]+"\"><div class='plhead' aria-hidden='true'>"+[51,46,41,36].map(function(c){return cardStatic(c,"sm","");}).join("")+"</div><div><div class='venue'>Just play. No coaching, every hand tracked.</div><h2>Pot-Limit Omaha</h2></div></div>"+
+    "<div class='carhead'><h3>Tables</h3><span>Swipe for more →</span></div><div class='carousel'>"+cards+"</div>"+plResultsHTML()+plSessHTML()+plRecentHTML()+
+    "<div class='panel glass'><h2>The rules in one minute</h2><p style='font-size:.9rem;margin:4px 0'>Four cards each. Your hand is <b>exactly two</b> of your cards plus <b>exactly three</b> from the board. Betting is pot-limit: the most you can bet is the pot.</p><div class='row'><button class='btn ghost' id='pl-rules'>More on the rules</button></div></div>";
+  $("l-body").querySelectorAll("[data-pls]").forEach(function(b){b.onclick=function(){plSit(b.dataset.pls,false);};});
+  $("l-body").querySelectorAll("[data-plr]").forEach(function(b){b.onclick=function(){plSit(b.dataset.plr,true);};});
+  if($("pl-rules"))$("pl-rules").onclick=plRules;
+  if($("pl-reset"))$("pl-reset").onclick=function(){showModal("<h2>Reset your PLO results?</h2><p>This clears your PLO hands, win rate, sessions, and graph. Your bankroll is not touched.</p>",[["Reset",function(){S.ploStats=null;plStats();save();renderPloTab();},"danger"],["Keep",function(){},"ghost"]]);};}
+
 function renderLobby(){
   setTimeout(function(){if($("l-av"))$("l-av").onclick=openAvatar;},0);
   car();if(S.settings.venueLooks===undefined)S.settings.venueLooks=true;if(S.settings.season===undefined)S.settings.season=true;if(S.settings.coach===undefined)S.settings.coach=true;if(S.settings.hud===undefined)S.settings.hud=true;if(S.settings.tilt3d===undefined)S.settings.tilt3d=false;applySeason();["sound","haptics","fx2","liveChips"].forEach(function(k){if(S.settings[k]===undefined)S.settings[k]=true;});if(S.settings.clock===undefined)S.settings.clock=0;if(S.settings.liveHelp===undefined)S.settings.liveHelp=false;
   renderProfile();
   $("l-tabs").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===LTAB?"true":"false");b.onclick=function(){LTAB=b.dataset.v;renderLobby();window.scrollTo({top:0});};});
-  if(LTAB==="circuit")renderCircuit();else if(LTAB==="hu")renderHeadsUpTab();else if(LTAB==="cash")renderCashTab();else if(LTAB==="challenge")renderChallengeTab();else if(LTAB==="draw")renderDrawTab();else if(LTAB==="home")renderHomeTab();else if(LTAB==="train")renderTrainTab();else if(LTAB==="real")renderRealTab();else if(LTAB==="career")renderCareer();else renderSettings();
+  if(LTAB==="circuit")renderCircuit();else if(LTAB==="hu")renderHeadsUpTab();else if(LTAB==="cash")renderCashTab();else if(LTAB==="challenge")renderChallengeTab();else if(LTAB==="draw")renderDrawTab();else if(LTAB==="plo")renderPloTab();else if(LTAB==="home")renderHomeTab();else if(LTAB==="train")renderTrainTab();else if(LTAB==="real")renderRealTab();else if(LTAB==="career")renderCareer();else renderSettings();
 }
 
 $("g-leave").onclick=leaveTable;
 $("g-tools").onclick=openTools;$("tools-close").onclick=closeTools;
 $("scrim").onclick=function(){if(!$("tools").hidden)closeTools();if(!$("lookSheet").hidden)closeLook();if(!$("playerSheet").hidden)closePlayer();if(!$("avSheet").hidden)closeAvatar();};
-$("p-close").onclick=closePlayer;$("dw-leave").onclick=dwLeave;$("dw-help").onclick=function(){openTableMenu("draw");};$("av-close").onclick=closeAvatar;
+$("p-close").onclick=closePlayer;$("dw-leave").onclick=dwLeave;$("po-leave").onclick=plLeave;$("po-help").onclick=plRules;$("dw-help").onclick=function(){openTableMenu("draw");};$("av-close").onclick=closeAvatar;
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(!$("tools").hidden)closeTools();if(!$("lookSheet").hidden)closeLook();if(!$("playerSheet").hidden)closePlayer();});
 
 
