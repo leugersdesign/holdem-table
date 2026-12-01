@@ -361,6 +361,7 @@ section#draw .felt{margin-top:6px}
 @keyframes dealin{from{transform:translate(var(--fx),var(--fy)) rotate(-40deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
 .hcards>*:first-child{transform:rotate(-5deg) translateX(4px)}
 .hcards>*:nth-child(2){transform:rotate(5deg) translateX(-4px)}
+.hcards.three{min-width:150px}.hcards.three>*{margin-left:-16px}.hcards.three>*:first-child{margin-left:0;transform:rotate(-8deg) translateX(6px) translateY(4px)}.hcards.three>*:nth-child(2){transform:translateY(-2px)}.hcards.three>*:nth-child(3){transform:rotate(8deg) translateX(-6px) translateY(4px)}
 .pc.w5{transform:translateY(-7px);box-shadow:0 0 0 2px #ffd54a,0 4px 0 rgba(13,11,23,.45)!important;transition:transform .3s ease}
 .felt.sd .status{visibility:hidden}
 .felt.sd .slot .pc:not(.w5){filter:brightness(.5) saturate(.6);transition:filter .4s ease}
@@ -1738,7 +1739,7 @@ function startHand(){
   H={id:TOKEN,sn:++HSN,deck:deck,board:[],street:0,seats:act,button:T.button,s:{},cur:0,minR:T.bb,raises:0,preAgg:-1,lastAgg:-1,
      heroStart:T.players[0].stack,heroVpip:false,heroPfr:false,done:false,log:[],status:""};
   sealDeck(H);
-  act.forEach(function(i){H.s[i]={cards:[deck.pop(),deck.pop()],folded:false,allin:false,sb:0,tot:0,acted:false,label:""};});
+  act.forEach(function(i){var p3=pineGame()?[deck.pop(),deck.pop(),deck.pop()]:null;H.s[i]={three:p3,cards:p3?pineBestPre(p3):[deck.pop(),deck.pop()],folded:false,allin:false,sb:0,tot:0,acted:false,label:""};});
   H.pos=posNames();
   var sbI,bbI;
   if(act.length===2){sbI=H.button;bbI=nextIn(H.button,act);}else{sbI=nextIn(H.button,act);bbI=nextIn(sbI,act);}
@@ -1758,6 +1759,38 @@ function startHand(){
   setTimeout(loop,250);
 }
 function put(i,amt){var p=T.players[i],s=H.s[i];amt=Math.max(0,Math.min(amt,p.stack));p.stack-=amt;s.sb+=amt;s.tot+=amt;if(p.stack<=0)s.allin=true;return amt;}
+/* ===== Pineapple and Crazy Pineapple =====
+   Everyone gets three hole cards and throws one away: before the flop in Pineapple, after the flop betting in Crazy Pineapple.
+   s.three holds all three until the discard; s.cards is always the two a player is working with, so every hold'em tool keeps
+   working. Pre-flop that is the best two by equity, on the Crazy flop it is the best two for that flop.
+   Opening charts come from a simulation (raise-or-fold model tuned to match the 6-max charts within 3 points, then rerun with
+   three cards): first to act 4-handed plays the 9-handed UTG chart, the button and small blind play UTG2, heads-up plays BTN. */
+function pineGame(){return !!(T&&T.mode==="cash"&&(T.game==="pine"||T.game==="crazy"));}
+function pineName(g){g=g||(T&&T.game);return g==="crazy"?"Crazy Pineapple":g==="pine"?"Pineapple":"Hold'em";}
+function pineBestPre(three){var b=null,be=-1;for(var a=0;a<3;a++)for(var c=a+1;c<3;c++){var e=EQ[codeOf([three[a],three[c]])];if(e>be){be=e;b=[three[a],three[c]];}}return b;}
+function pineFlopTier(a,b,f){var cs=[a,b].concat(f),v=evaluate(cs),cat=catOf(v),bc=catOf(evaluate(f)),cnt=[0,0,0,0,0,0,0,0,0,0,0,0,0],top=0,i;
+  cs.forEach(function(x){cnt[x>>2]++;});f.forEach(function(x){if((x>>2)>top)top=x>>2;});
+  var fd=false;for(var su=0;su<4;su++){var n=0,h=false;for(i=0;i<5;i++)if((cs[i]&3)===su){n++;if(i<2)h=true;}if(n===4&&h)fd=true;}
+  var m=0;cs.forEach(function(x){m|=1<<(x>>2);});var mm=(m<<1)|((m>>12)&1),oe=false;for(var t=1;t<=9;t++)if(((mm>>t)&15)===15)oe=true;
+  var dr=fd||oe;
+  if(cat>=2&&cat>bc)return 1e8+v;
+  if(cat>=1&&cat>bc){var p=-1;for(var r=12;r>=0;r--)if(cnt[r]===2){p=r;break;}return (p>=top?5e7:dr?4.2e7:3e7)+(dr?5e6:0)+v;}
+  if(fd&&oe)return 4.5e7+v;if(dr)return 4e7+v;return v;}
+function pineBestFlop(three,board){var f=board.slice(0,3),b=null,bt=-1;for(var a=0;a<3;a++)for(var c=a+1;c<3;c++){var t=pineFlopTier(three[a],three[c],f);if(t>bt){bt=t;b=[three[a],three[c]];}}return b;}
+function pineChart(pos){var n=H&&H.seats?H.seats.length:6;if(n===2)return "BTN";return pos==="SB"||pos==="BTN"?"UTG2":"UTG";}
+function pineDue(){return pineGame()&&!H.pineDone&&H.street===(T.game==="crazy"?1:0);}
+function pineDiscard(){var hero=H.s[0]&&T.players[0]&&T.players[0].hero&&!H.s[0].folded&&H.s[0].three&&H.seats.indexOf(0)>=0;
+  H.seats.forEach(function(i){var s=H.s[i];if(!s.three||(hero&&i===0))return;if(!s.folded)s.disc=s.three.filter(function(c){return s.cards.indexOf(c)<0;})[0];s.three=null;});
+  if(hero){H.discardWait=true;H.status="Discard one card";render();renderControls();sfx("turn");return;}
+  H.pineDone=true;logLine("Everyone discards one card.");endStreet();}
+function pineHeroDiscard(c){if(!H||!H.discardWait||!H.s[0].three||H.s[0].three.indexOf(c)<0)return;var s=H.s[0];
+  s.disc=c;s.cards=s.three.filter(function(x){return x!==c;});s.three=null;H.discardWait=false;H.status="";H.pineDone=true;
+  var tip=H.pineTip;if(tip)H.pineGood=tip.indexOf(c)<0;
+  logLine("You discard "+cardTxt(c)+". Everyone discards one card.");render();endStreet();}
+function pineDiscardHTML(){var s=H.s[0],keep=T.game==="crazy"?pineBestFlop(s.three,H.board):pineBestPre(s.three),toss=s.three.filter(function(c){return keep.indexOf(c)<0;})[0];H.pineTip=keep;
+  var tip=S.settings.coach!==false?" Coach: toss the <b>"+cardTxt(toss)+"</b>"+(T.game==="crazy"?", it adds the least on this flop.":" and keep the strongest two."):"";
+  return "<div class='actions'>"+s.three.map(function(c){return "<button class='btn ghost' data-disc='"+c+"' aria-label='Discard "+cardTxt(c)+"' style='display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px'>"+cardStatic(c,"sm")+"<span>Toss</span></button>";}).join("")+"</div>"+
+    "<div style='text-align:center;font-size:.82rem;margin-top:6px;color:var(--fog)'><b>"+pineName()+":</b> discard one card."+tip+"</div>";}
 function live(){return H.seats.filter(function(i){return !H.s[i].folded;});}
 function canAct(i){var s=H.s[i];return !s.folded&&!s.allin;}
 function potTotal(){var t=0;H.seats.forEach(function(i){t+=H.s[i].tot;});return t;}
@@ -1818,8 +1851,10 @@ function endStreet(){
   var actors=live().filter(canAct);
   if(actors.length<=1&&H.ritState===undefined&&T.mode==="cash"&&!T.pass&&live().length>=2&&live().indexOf(0)>=0){H.ritState="asking";render();var rtok=H.sn;
     ritNegotiate(function(ok){if(!H||H.sn!==rtok)return;H.ritState=ok?"yes":"no";if(ok){H.ritFrom=H.board.length;logLine("Running it twice.");}endStreet();});return;}
+  if(pineDue())return pineDiscard();
   H.street++;if(H.street===1){H.flopPot=potTotal();H.pfInv=H.s[0]?H.s[0].tot:0;}   /* pot budget measures from the flop pot */
   var n=H.street===1?3:1;H.deck.pop();for(var k=0;k<n;k++)H.board.push(H.deck.pop());
+  if(H.street===1&&pineGame())H.seats.forEach(function(i){var s=H.s[i];if(s.three)s.cards=pineBestFlop(s.three,H.board);});
   H.toAct=nextIn(H.button,H.seats);
   if(actors.length<=1){ /* run it out */
     render();var tok=H.sn;setTimeout(function(){if(H&&H.sn===tok)endStreet();},H.skip?0:700);return;}
@@ -1989,7 +2024,7 @@ function raiseTo(i,to){var L=legal(i);if(!L.canRaise)return L.toCall>0?["call"]:
   return ["raise",to];}
 function passive(i){return legal(i).toCall>0?["fold"]:["check"];}
 function botAct(i){var d=H.street===0?botPre(i):botPost(i);d=actFix(i,d);act(i,d[0],d[1]);}
-function inChart(pos,code){if(pos==="BB"||!pos)return false;if(T&&T.live&&SETS9[pos])return !!SETS9[pos][code];return !!SETS[chartKey(pos)][code];}
+function inChart(pos,code){if(pos==="BB"||!pos)return false;if(pineGame()&&H&&H.seats)return !!SETS9[pineChart(pos)][code];if(T&&T.live&&SETS9[pos])return !!SETS9[pos][code];return !!SETS[chartKey(pos)][code];}
 /* ===== heads-up bots: pre-flop play when only two players are dealt in =====
    Ring-game bot logic folds far too much heads-up (the shark folded 55% of buttons and 91% of opens to a 3-bet). Here each
    player type gets heads-up frequencies: button open and limp, big-blind 3-bet and defend, folds and 4-bets against a
@@ -2412,12 +2447,13 @@ function render(){
   setText($("g-status"),H?H.status:"");
   var bn=$("g-banner"),showB=H&&H.done&&H.banner&&Date.now()<H.bannerUntil;
   if(showB){if(bn.dataset.k!==H.banner){bn.dataset.k=H.banner;bn.innerHTML=H.banner;bn.hidden=false;bn.classList.remove("pop");void bn.offsetWidth;bn.classList.add("pop");}}else{bn.hidden=true;bn.dataset.k="";}
-  var hero=T.players[0],hs=H&&H.s[0],hc=$("g-hcards"),hide=T.pass&&H&&!(H.done&&H.showdown),hk=hs?H.id+(W5?":"+W5.join(","):"")+(hide?"h":""):"none";
+  var hero=T.players[0],hs=H&&H.s[0],hc=$("g-hcards"),hide=T.pass&&H&&!(H.done&&H.showdown),hk=hs?H.id+(W5?":"+W5.join(","):"")+(hide?"h":"")+(hs.three&&!hs.folded?"3":""):"none";
+  hc.classList.toggle("three",!!(hs&&hs.three&&!hs.folded&&!hide));
   if(hc.dataset.k!==hk){var first=!hc.dataset.k||hc.dataset.k.split(":")[0]!==String(H&&H.id);hc.dataset.k=hk;
-    hc.innerHTML=hs?(hide?"<div class='pc lg back'></div><div class='pc lg back'></div>":hs.cards.map(function(x,j){var w=W5&&W5.indexOf(x)>=0?"w5":"";return first&&anim?flipHTML(x,"lg",0.35+j*0.15,w):cardStatic(x,"lg",w);}).join("")):"";}
+    hc.innerHTML=hs?(hide?"<div class='pc lg back'></div><div class='pc lg back'></div>":(hs.three&&!hs.folded?hs.three:hs.cards).map(function(x,j){var w=W5&&W5.indexOf(x)>=0?"w5":"";return first&&anim?flipHTML(x,"lg",0.35+j*0.15,w):cardStatic(x,"lg",w);}).join("")):"";}
   setHTML($("g-hav"),"h"+JSON.stringify(heroAv())+moodOf(0),avatarSVG(heroAv(),moodOf(0)));setText($("g-hname").lastChild,T.pass?hero.name:"You");
   setHTML($("g-hstack"),"hs"+hero.stack,"<i class='chipico big'></i>"+chips(hero.stack));
-  var sub=[];if(H&&H.pos&&H.pos[0])sub.push(H.pos[0]);
+  var sub=[];if(pineGame())sub.push(pineName());if(H&&H.pos&&H.pos[0])sub.push(H.pos[0]);
   if(T.pass&&hs&&!(H.done&&H.showdown)){}else if(hs&&H.board.length>=3)sub.push(handName(evaluate(hs.cards.concat(H.board))));else if(hs)sub.push(codeOf(hs.cards));
   setText($("g-hsub"),sub.join(" \u00b7 "));
   var hl=hs?hs.label:"";if(H&&H.done&&H.winners&&H.winners[0])hl="You win "+chips(H.winners[0]);
@@ -2444,6 +2480,7 @@ function renderControls(){
   }
   if(T.pass){c.innerHTML="<div class='waiting glass'>Pass-and-play: the phone goes to whoever's turn it is.</div>";return;}
   var hs=H.s[0];
+  if(H.discardWait&&hs&&hs.three){c.innerHTML=pineDiscardHTML();c.querySelectorAll("[data-disc]").forEach(function(b){b.onclick=function(){pineHeroDiscard(+b.dataset.disc);};});return;}
   if(H.toAct!==0||!hs||!canAct(0)||H.seats.indexOf(0)<0){
     var canSkip=!hs||hs.folded;
     if(canSkip&&hs&&H.autoFold){c.innerHTML="<div class='waiting glass'>Auto-folded <b>"+H.autoFold.code+"</b>, outside your "+H.autoFold.pos+" opening range. Next hand coming.</div>";return;}
@@ -4533,10 +4570,10 @@ function blindTxt(v){return v>=1000000?"$"+(v/1000000)+"M":v>=1000?"$"+(v/1000)+
 var CUSTOM_TYPES=["station","limper","whale","maniac","nit","weekend","tag","lag","shark","wild","thinker","shorty"];
 function castList(){var out=[];Object.keys(THEMES).forEach(function(k){(THEMES[k].cast||[]).forEach(function(c){if(!out.some(function(x){return x.id===c.id;}))out.push({id:c.id,short:c.short,name:c.name});});});return out;}
 function customCfg(){var c=S.customCfg||{};
-  if(!c.spec){c={bi:1,depth:100,seats:6,style:"casino",spec:["random","random","random","random","random","random","random","random"],table:"classic",atm:"vegas"};}
+  if(!c.spec){c={game:"holdem",bi:1,depth:100,seats:6,style:"casino",spec:["random","random","random","random","random","random","random","random"],table:"classic",atm:"vegas"};}
   S.customCfg=c;return c;}
 function customStake(){var c=customCfg(),b=CUSTOM_BLINDS[c.bi]||CUSTOM_BLINDS[0],spec=c.spec.slice(0,c.seats-1),arch=spec.filter(function(x){return x!=="random"&&x.indexOf("cast:")!==0;});
-  return {id:"custom",n:"Custom $"+b[0].toLocaleString()+"/$"+b[1].toLocaleString(),sb:b[0],bb:b[1],buy:b[1]*c.depth,req:0,skill:["regular","tough","beginner"],seats:c.seats,spec:spec,
+  return {id:"custom",game:c.game||"holdem",n:(c.game==="pine"||c.game==="crazy"?pineName(c.game)+" ":"")+"Custom $"+b[0].toLocaleString()+"/$"+b[1].toLocaleString(),sb:b[0],bb:b[1],buy:b[1]*c.depth,req:0,skill:["regular","tough","beginner"],seats:c.seats,spec:spec,
     arch:arch.length?arch:CUSTOM_TYPES,casino:c.style==="casino"&&c.seats>=7,home:c.style==="home",venue:"Your custom table",look:{table:c.table,atm:c.atm},room:roomFor(c.room||"none",b[1])};}
 function customRisk(buy){var r=buy/Math.max(1,S.bankroll);return r<=0.05?["Comfortable","#2e8b57"]:r<=0.2?["Aggressive","#d9a420"]:r<=0.5?["Risky","#e07a2a"]:["Most of your roll","#c8102e"];}
 function customSeatOpt(v){var cl=castList();
@@ -4551,6 +4588,8 @@ function openCustom(){var c=customCfg();
     "<div class='lbl'>Blinds</div><div class='ctbl'>"+CUSTOM_BLINDS.map(function(x,i){var ok=S.bankroll>=x[1]*40;return "<button data-bi='"+i+"' aria-pressed='"+(i===c.bi)+"'"+(ok?"":" disabled title='Needs "+money(x[1]*40)+"'")+">"+blindTxt(x[0])+"/"+blindTxt(x[1])+"</button>";}).join("")+"</div>"+
     "<div class='lbl'>Starting stack: <b id='ct-dv'>"+c.depth+" big blinds</b></div><input type='range' id='ct-depth' min='40' max='"+maxDepth+"' step='10' value='"+c.depth+"' style='width:100%;accent-color:var(--accent)'>"+
     "<div class='ctbuy'><span>Buy-in <b id='ct-buy'>"+money(buy)+"</b></span><span id='ct-risk' style='color:"+rk[1]+"'>"+rk[0]+" \u00b7 "+Math.round(buy/Math.max(1,S.bankroll)*100)+"% of your "+money(S.bankroll)+"</span></div>"+
+    "<div class='lbl'>Game</div><div class='seg' id='ct-game'>"+[["holdem","Hold'em"],["pine","Pineapple"],["crazy","Crazy Pineapple"]].map(function(x){return "<button data-v='"+x[0]+"' aria-pressed='"+(x[0]===(c.game||"holdem"))+"'>"+x[1]+"</button>";}).join("")+"</div>"+
+    ((c.game==="pine"||c.game==="crazy")?"<p class='muted' style='font-size:.78rem;margin:4px 0 0'>Three hole cards each. You throw one away "+(c.game==="crazy"?"after the flop betting.":"before the flop.")+" Plays best with 2 to 4 players. Coaching uses Pineapple opening charts: first to act 4-handed plays the 9-handed UTG chart, the button and small blind play UTG2, heads-up plays the button chart.</p>":"")+
     "<div class='lbl'>Players at the table</div><div class='seg' id='ct-seats'>"+[2,3,4,5,6,7,8,9].map(function(n){return "<button data-v='"+n+"' aria-pressed='"+(n===c.seats)+"'>"+n+"</button>";}).join("")+"</div>"+
     "<div class='lbl'>Game style</div><div class='seg' id='ct-style'>"+[["casino","Casino"],["home","Home game"],["online","Online"]].map(function(x){return "<button data-v='"+x[0]+"' aria-pressed='"+(x[0]===c.style)+"'>"+x[1]+"</button>";}).join("")+"</div>"+
     "<p class='muted' style='font-size:.78rem;margin:4px 0 0'>"+(c.style==="home"?"Straddles, rebuys, and the night gets looser as it goes.":c.style==="casino"?"Live casino play: big raises, limpers, and nine-handed live coaching at 7+ players.":"Standard online-style play.")+"</p>"+
@@ -4566,6 +4605,7 @@ function openCustom(){var c=customCfg();
   M.querySelector("#ct-depth").oninput=function(){c.depth=+this.value;var bb=CUSTOM_BLINDS[c.bi][1],by=bb*c.depth,r=customRisk(by);M.querySelector("#ct-dv").textContent=c.depth+" big blinds";M.querySelector("#ct-buy").textContent=money(by);var rr=M.querySelector("#ct-risk");rr.style.color=r[1];rr.textContent=r[0]+" \u00b7 "+Math.round(by/Math.max(1,S.bankroll)*100)+"% of your "+money(S.bankroll);};
   M.querySelector("#ct-depth").onchange=function(){c.depth=+this.value;re();};
   M.querySelectorAll("#ct-seats button").forEach(function(x){x.onclick=function(){c.seats=+x.dataset.v;re();};});
+  M.querySelectorAll("#ct-game button").forEach(function(x){x.onclick=function(){c.game=x.dataset.v;if(c.game!=="holdem"&&c.seats>4)c.seats=4;re();};});
   M.querySelectorAll("#ct-style button").forEach(function(x){x.onclick=function(){c.style=x.dataset.v;re();};});
   M.querySelectorAll("#ct-room button").forEach(function(x){x.onclick=function(){c.room=x.dataset.v;re();};});
   M.querySelectorAll("[data-si]").forEach(function(sel){sel.onchange=function(){c.spec[+sel.dataset.si]=sel.value;save();};});
@@ -6405,7 +6445,7 @@ function makeCash(st){
   if(st.cast){shuffle(CLUB_IDS.slice()).slice(0,st.cast).forEach(function(id,k){var c=castById(id);ps[k+1]={name:c.short,cid:c.id,skill:c.skill,stack:st.buy,hero:false,out:false};});}
   else if(st.id!=="micro"&&!st.arch)maybeRival(ps);
   if((st.home||st.casino)&&!st.cast&&!st.spec){var sc=sharkCount(),idx=shuffle(ps.map(function(_,k){return k;}).slice(1));for(var z=0;z<sc&&z<idx.length;z++){var nm2=ps[idx[z]].name;ps[idx[z]]=archBot("shark",st.buy,taken);ps[idx[z]].name=nm2;}}
-  return {mode:"cash",stake:st.id,skill:skill,players:ps,button:rnd(n),sb:st.sb,bb:st.bb,buy:st.buy,level:0,handNo:0,home:!!st.home,casino:!!st.casino,live:!!(st.home||st.casino)};
+  return {mode:"cash",stake:st.id,skill:skill,players:ps,button:rnd(n),sb:st.sb,bb:st.bb,buy:st.buy,level:0,handNo:0,home:!!st.home,casino:!!st.casino,live:!!(st.home||st.casino),game:st.game&&st.game!=="holdem"?st.game:undefined};
 }
 function stageField(ev,s){var f=ev.field;for(var i=0;i<s;i++)f=f*ev.stages[i]/6;return Math.round(f);}
 function makeTour(ev,stage,heroStack,handNo,minBB){
