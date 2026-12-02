@@ -6884,7 +6884,7 @@ function plLoop(){if(!PLH||PLH.done)return;if(plLive().length===1)return plWin()
   PLH.toAct=found;plRender();
   if(found===0&&!PL.auto){plControls();sfx("turn");buzz(25);return;}
   plControls();
-  var tok=PLH.id,delay={slow:1100,normal:650,fast:250}[S.settings.speed]||650,d=plBot(found);
+  var tok=PLH.id,delay=PLH.skip?0:{slow:1100,normal:650,fast:250}[S.settings.speed]||650,d=plBot(found);
   clearTimeout(PL_BT);PL_BT=setTimeout(function(){if(!PLH||PLH.id!==tok||PLH.done||PLH.toAct!==found)return;plAct(found,d[0],d[1]);},delay);}
 function plAct(i,a,to){if(!PLH||PLH.done)return;var s=PLH.s[i],p=PL.players[i],L=plLegal(i),nm=p.hero?"You":p.name;
   if(a==="fold"&&L.toCall===0)a="check";
@@ -6898,7 +6898,7 @@ function plAct(i,a,to){if(!PLH||PLH.done)return;var s=PLH.s[i],p=PL.players[i],L
     s.label=s.allin?"All in":(was?"Bet":"Raise");plLog(nm+(p.hero?(was?" bet ":" raise to "):(was?" bets ":" raises to "))+money(s.sb)+(to>=L.potMax&&!s.allin?" (pot)":"")+(s.allin?", all in.":"."));sfx("chip");
     if(i===0&&PLH.street===0){PLH.vp=true;PLH.pr=true;}}
   PLH.acts.push({i:i,st:PLH.street,a:a,cur:cur0,pot:plPot()});
-  s.acted=true;PLH.toAct=(i+1)%6;plRender();plControls();plSched(140);}
+  s.acted=true;PLH.toAct=(i+1)%6;plRender();plControls();plSched(PLH.skip?0:140);}
 function plEndStreet(){PLH.seats.forEach(function(i){var s=PLH.s[i];s.sb=0;s.acted=false;if(!s.folded&&!s.allin)s.label="";});PLH.cur=0;PLH.minR=PL.bb;PLH.raises=0;
   if(PLH.street===3)return plShowdown();
   if(PLH.street===0&&!PLH.s[0].folded&&PLH.seats.indexOf(0)>=0)PLH.sawFlop=true;
@@ -6906,7 +6906,7 @@ function plEndStreet(){PLH.seats.forEach(function(i){var s=PLH.s[i];s.sb=0;s.act
   var runout=plLive().filter(plCanAct).length<2;if(runout)PLH.tabled=true;
   plLog(["","Flop","Turn","River"][PLH.street]+": "+plTxt(PLH.board.slice(PLH.street===1?0:PLH.board.length-1))+(runout&&PLH.street===1?". Cards up, all in.":"."));
   var f=-1,b=PL.button;for(var q=0;q<6;q++){b=(b+1)%6;if(PLH.seats.indexOf(b)>=0&&plCanAct(b)){f=b;break;}}PLH.toAct=f<0?PL.button:f;
-  plRender();plControls();plSched(runout?1100:500);}
+  plRender();plControls();plSched(PLH.skip?0:runout?1100:500);}
 
 /* ---- bots ---- */
 function plClamp(x,a,b){return Math.max(a,Math.min(b,x));}
@@ -6967,7 +6967,8 @@ function plEnd(){PLH.done=true;PL.handNo++;var inH=PLH.seats.indexOf(0)>=0,hs=PL
     var res=PLH.winners[0]?(net<=0?"Won part of the pot":PLH.showdown?"Won at showdown":"Won, no showdown"):hs.folded?"Folded "+["before the flop","on the flop","on the turn","on the river"][plFoldStreet()]:"Lost at showdown";
     st.recent.unshift({c:hs.cards.slice(),b:PLH.board.slice(),net:Math.round(net),bb:Math.round(bbn*10)/10,r:res,hn:PLH.showdown&&!hs.folded?handName(PLH.vals[0]):"",at:plStake(PL.stake).n});if(st.recent.length>40)st.recent.length=40;
     PL.sess.hands++;PL.sess.net+=net;if(PLH.winners[0]){sfx("win");buzz([30,40,30]);}}
-  save();plRender();plControls();}
+  save();plRender();plControls();
+  if(PLH.skip){var hid=PLH.id;setTimeout(function(){if(PL&&PLH&&PLH.id===hid&&PLH.done)plStart();},500);}}
 function plFoldStreet(){for(var k=PLH.acts.length-1;k>=0;k--){if(PLH.acts[k].i===0&&PLH.acts[k].a==="fold")return PLH.acts[k].st;}return 0;}
 function plSessFinish(){var x=PL&&PL.sess;if(!x||!x.hands)return;var st=plStats();st.sess.unshift({d:today(),where:plStake(PL.stake).title+" "+plStake(PL.stake).n,hands:x.hands,net:Math.round(x.net),bb100:+(x.net/PL.bb/x.hands*100).toFixed(1),mins:Math.max(1,Math.round((Date.now()-x.start)/60000))});if(st.sess.length>40)st.sess.length=40;}
 function plExit(){if(PL)plSessFinish();if(PL&&PL.players[0].stack>0)S.bankroll+=PL.players[0].stack;S.plo=null;PL=null;PLH=null;clearTimeout(PL_T);clearTimeout(PL_BT);save();$("plo").hidden=true;LTAB="plo";toLobby();}
@@ -7010,9 +7011,9 @@ function plRender(){if(!PL||!PLH)return;var W5=PLH.done&&PLH.showdown?PLH.best:n
   var st=plStake(PL.stake),x=PL.sess||{hands:0,net:0},bb100=x.hands?x.net/PL.bb/x.hands*100:0;
   $("po-info").innerHTML="<b>"+st.title+"</b> · "+st.n+"<br>Session "+(x.net<0?"−":"+")+money(Math.abs(x.net))+" · "+x.hands+" hand"+(x.hands===1?"":"s")+(x.hands>=10?" · "+(bb100>=0?"+":"−")+Math.abs(bb100).toFixed(0)+" bb/100":"");}
 function plControls(){var c=$("po-controls");if(!PLH){c.dataset.k="";return c.innerHTML="";}
-  var ck=[PLH.id,PLH.street,PLH.acts.length,PLH.toAct,PLH.done,PLH.s[0]&&PLH.s[0].folded].join("|");if(c.dataset.k===ck)return;c.dataset.k=ck;
+  var ck=[PLH.id,PLH.street,PLH.acts.length,PLH.toAct,PLH.done,PLH.s[0]&&PLH.s[0].folded,!!PLH.skip].join("|");if(c.dataset.k===ck)return;c.dataset.k=ck;
   if(PLH.done){c.innerHTML="<div class='plsum glass'>"+plHandSummary()+"</div><div class='actions one'><button class='btn brass' id='po-next'>Deal next hand</button></div>";$("po-next").onclick=plStart;return;}
-  var hs=PLH.s[0];if(!hs||hs.folded||hs.allin||PLH.toAct!==0){c.innerHTML="<div class='waiting glass'>"+(hs&&hs.folded?"You folded. <button class='btn ghost pill' id='po-skip'>Skip to next hand</button>":hs&&hs.allin?"You're all in.":"Waiting on "+(PL.players[PLH.toAct]?PL.players[PLH.toAct].name:"the table")+"...")+"</div>";
+  var hs=PLH.s[0];if(!hs||hs.folded||hs.allin||PLH.toAct!==0){c.innerHTML="<div class='waiting glass'>"+(hs&&hs.folded?(PLH.skip?"Skipping ahead...":"You folded. <button class='btn ghost pill' id='po-skip'>Skip to next hand</button>"):hs&&hs.allin?"You're all in.":"Waiting on "+(PL.players[PLH.toAct]?PL.players[PLH.toAct].name:"the table")+"...")+"</div>";
     if($("po-skip"))$("po-skip").onclick=plSkip;return;}
   var L=plLegal(0),pot=plPot();
   c.innerHTML="<div class='dwcoach glass plinfo'><span class='muted'>"+(L.toCall?"Call "+money(L.toCall)+" to win "+money(pot):"Pot "+money(pot))+" · pot-limit max "+money(L.maxTo)+"</span></div><div class='actions'><button class='btn ghost' id='po-f'"+(L.toCall?"":" disabled")+">Fold</button>"+(L.toCall?"<button class='btn primary' id='po-c'>Call "+money(L.toCall)+"</button>":"<button class='btn primary' id='po-c2'>Check</button>")+(L.canRaise&&L.maxTo>PLH.cur?"<button class='btn b-raise' id='po-r'>"+(PLH.cur>0?"Raise":"Bet")+"</button>":"")+"</div><div id='po-rz' hidden></div>";
@@ -7027,7 +7028,8 @@ function plHandSummary(){var hs=PLH.s[0],net=PL.players[0].stack-PLH.heroStart,t
   txt=(net>0?"<b style='color:var(--good)'>+"+money(net)+"</b>":net<0?"<b style='color:var(--bad)'>−"+money(-net)+"</b>":"<b>Even</b>")+" this hand";
   if(PLH.showdown){var sh=Object.keys(PLH.vals).map(Number).filter(function(i){return i!==0;}).map(function(i){return PL.players[i].name+": "+handName(PLH.vals[i]);});if(!hs.folded)sh.unshift("You: "+handName(PLH.vals[0]));txt+="<div class='muted' style='font-size:.8rem;margin-top:2px'>"+sh.join(" · ")+"</div>";}
   return txt;}
-function plSkip(){var sp=S.settings.speed;S.settings.speed="fast";var tok=PLH.id;var iv=setInterval(function(){if(!PLH||PLH.id!==tok||PLH.done){clearInterval(iv);S.settings.speed=sp;}},200);}
+/* skip: the bots finish the hand with no pauses, then the next hand deals by itself (same as the hold'em tables) */
+function plSkip(){if(!PLH||PLH.done||PLH.skip)return;PLH.skip=true;clearTimeout(PL_BT);plControls();plSched(0);}
 
 /* ---- lobby tab and results ---- */
 function plCurveSVG(pts){if(pts.length<2)return "";var all=[0].concat(pts),mn=Math.min.apply(null,all),mx=Math.max.apply(null,all),W=320,Hh=120,sx=W/(all.length-1),sy=function(v){return Hh-10-(v-mn)/((mx-mn)||1)*(Hh-20);},last=all[all.length-1];

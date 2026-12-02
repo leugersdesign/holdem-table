@@ -82,3 +82,13 @@ def test_starting_hand_score_orders_hands_sensibly():
     e = engine(); setup(e)
     r = e.run('var c=__t.cards;return ["AsAhKsKh","JhTh9c8c","AsKsJdTd","AsAd7c2h","Ks7h4d2c","7s2h2d2c"].map(function(h){return Math.round(plPct(c(h))*1000)/1000;});')
     assert r[0] >= 0.99 and r[1] >= 0.95 and r[2] >= 0.95 and r[3] > 0.5 and r[4] < 0.1 and r[5] < 0.02, r
+
+def test_skip_finishes_the_hand_and_deals_the_next():
+    e = engine(); setup(e)
+    r = e.run('''S.settings.speed="normal";var out=[];
+      for(var k=0;k<6;k++){PLH=null;PL.players.forEach(function(p){if(p.stack<PL.bb*30)p.stack=PL.buy;});plStart();
+        for(var g=0;g<4000&&__t.q.length&&!(PLH.toAct===0&&!PLH.done);g++)__t.q.shift()();
+        if(PLH.done||PLH.toAct!==0)continue;var hid=PLH.id;plAct(0,"fold");plSkip();
+        for(g=0;g<4000&&__t.q.length&&PLH.id===hid;g++)__t.q.shift()();out.push(PLH.id!==hid);}
+      return {out:out,speed:S.settings.speed};''')
+    assert r['out'] and all(r['out']) and r['speed'] == 'normal', r
