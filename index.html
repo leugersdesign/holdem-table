@@ -1022,6 +1022,30 @@ svg text{font-family:var(--body);font-size:12px}
 
 /* PLO table: the draw stage plus a board and four hole cards */
 #plo .board{height:52px;margin-bottom:2px}
+/* PLO hand guide: best hands on the board, where yours ranks, your draws */
+#po-guide{flex:none;margin:0 0 8px;font-size:.74rem;line-height:1.28;position:relative}
+#plo.gon #po-guide{border-radius:14px;padding:6px 10px;height:152px;overflow:hidden}
+#plo.gon .hero{height:184px}
+#po-guide .pg-gk{font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:1px;padding-right:56px}
+#po-guide .pg-gl{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#po-guide .pg-gt{display:flex;gap:6px;align-items:baseline;white-space:nowrap}
+#po-guide .pg-gn{width:1em;flex:none;color:var(--muted)}
+#po-guide .pg-gtx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#po-guide .pg-gy{flex:none;background:var(--good);color:#08130C;border-radius:5px;padding:0 5px;font-size:.66rem;font-weight:700}
+#po-guide .pg-gb{flex:none;color:var(--muted);font-size:.66rem}
+#po-guide .pg-gg{color:var(--good)}
+#po-guide .gtog{position:absolute;top:5px;right:8px;background:transparent;border:1px solid var(--line);border-radius:7px;color:inherit;font:inherit;font-size:.66rem;padding:1px 7px;cursor:pointer}
+#plo:not(.gon) #po-guide .gtog{position:static;display:block;margin:0 auto;padding:3px 12px}
+@media (max-height:780px){
+ #plo.gon .hero{height:108px}
+ #plo.gon #po-hcards{transform:scale(.68);transform-origin:top center;height:56px;margin:0 0 2px}
+ #plo.gon .hero .hav,#plo.gon .hero .act{display:none}
+ #plo.gon .hero .hinfo{justify-content:center}
+ #plo.gon .hero .hinfo>div{display:flex;align-items:baseline;gap:10px;min-width:0}
+ #plo.gon .hero .stk{font-size:1.15rem;line-height:1.2}
+ #plo.gon .plinfo{display:none}
+ #plo.gon #po-guide{height:118px;font-size:.68rem;line-height:1.22;padding-top:4px;padding-bottom:4px}
+}
 #po-hcards{display:flex;justify-content:center;gap:4px;margin-bottom:6px;transition:opacity .2s}
 #po-hcards.plfold{opacity:.45}
 .plc{cursor:default}
@@ -1145,6 +1169,7 @@ svg text{font-family:var(--body);font-size:12px}
       <div class="center"><div class="board" id="po-board"></div><div class="pot" id="po-pot"></div><div class="status" id="po-status" aria-live="polite"></div></div>
     </div>
     <div class="hero glass" id="po-hero"><div style="width:100%"><div id="po-hcards"></div><div class="hinfo"><span class="hav" id="po-hav"></span><div><div class="stk" id="po-hstack"></div><div class="sub" id="po-hsub"></div><div class="act" id="po-hact"></div></div></div></div></div>
+    <div class="plguide" id="po-guide" aria-live="polite"></div>
     <div class="controls" id="po-controls"></div>
   </section>
   <section id="game" hidden>
@@ -6754,6 +6779,70 @@ function plShape(h){var f=plFeat(h),a=[];a.push(f[1]?"Double-suited":f[2]?"Suite
 function plHandName(h,b){return b.length>=3?handName(plEval(h,b)):plShape(h);}
 function plTxt(cs){return cs.map(function(c){return (rankCh(c)==="T"?"10":rankCh(c))+SYM[suitCh(c)];}).join(" ");}
 
+/* ---- in-hand guide: the best hands this board allows, where yours ranks, and your draws. Exact enumeration, no sampling. ---- */
+var PL_GD={k:"",h:""};
+/* best value two specific hole cards make with this board (two from the hand, three from the board) */
+function plCombo(a,b,bd){var best=-1,n=bd.length;for(var y=0;y<10;y++){var t=PL_B3[y];if(t[2]>=n)continue;PL_BUF[0]=a;PL_BUF[1]=b;PL_BUF[2]=bd[t[0]];PL_BUF[3]=bd[t[1]];PL_BUF[4]=bd[t[2]];var v=evaluate(PL_BUF);if(v>best)best=v;}return best;}
+/* every hand type any two cards can make on this board, best first. Groups by the hand's name (a straight, ace high; three kings),
+   which is how players talk about the nuts. mine = the hero's four cards, used only to mark what nobody else can hold. */
+function plTiers(bd,mine){var used=new Uint8Array(52),me=new Uint8Array(52),map={},list=[],a,b;bd.forEach(function(c){used[c]=1;});(mine||[]).forEach(function(c){me[c]=1;});
+  for(a=51;a>=0;a--){if(used[a])continue;for(b=a-1;b>=0;b--){if(used[b])continue;var v=plCombo(a,b,bd),nm=handName(v),t=map[nm];
+    if(!t){t=map[nm]={name:nm,v:v,cat:catOf(v),cs:[],opp:0};list.push(t);}if(v>t.v)t.v=v;t.cs.push([a,b]);if(!me[a]&&!me[b])t.opp++;}}
+  list.sort(function(x,y){return y.v-x.v;});return list;}
+function plRk(r){var ch=rankCh(r*4);return ch==="T"?"10":ch;}
+function plCardH(c){var su=suitCh(c);return "<span class='c-"+su+"'>"+plRk(c>>2)+SYM[su]+"</span>";}
+/* the two hole cards a hand type needs, written short */
+function plNeeds(t){var cs=t.cs,i;
+  if(t.cat===5||t.cat===8){var cnt={};cs.forEach(function(p){cnt[p[0]]=(cnt[p[0]]||0)+1;cnt[p[1]]=(cnt[p[1]]||0)+1;});
+    var common=-1;Object.keys(cnt).forEach(function(c){if(cnt[c]===cs.length&&(common<0||+c>common))common=+c;});
+    if(common>=0&&cs.length>2)return plCardH(common)+" + another <span class='c-"+suitCh(common)+"'>"+SYM[suitCh(common)]+"</span>";
+    var L=cs.slice().sort(function(x,y){return y[0]-x[0]||y[1]-x[1];}).map(function(p){return plCardH(p[0])+" "+plCardH(p[1]);});
+    return L.length<=2?L.join(" or "):L.slice(0,2).join(" or ")+" or "+(L.length-2)+" more";}
+  var seen={},pairs=[];cs.forEach(function(p){var hi=Math.max(p[0]>>2,p[1]>>2),lo=Math.min(p[0]>>2,p[1]>>2),k=hi*13+lo;if(!seen[k]){seen[k]=1;pairs.push([hi,lo]);}});
+  pairs.sort(function(x,y){return y[0]-x[0]||y[1]-x[1];});
+  if(pairs.length<=3)return pairs.map(function(p){return plRk(p[0])+" "+plRk(p[1]);}).join(" or ");
+  for(var r=12;r>=0;r--){var all=true;for(i=0;i<pairs.length;i++)if(pairs[i][0]!==r&&pairs[i][1]!==r){all=false;break;}if(all)return "a "+plRk(r)+" + almost any card";}
+  return pairs.slice(0,2).map(function(p){return plRk(p[0])+" "+plRk(p[1]);}).join(" or ")+" or "+(pairs.length-2)+" more";}
+/* can any hand the hero can't see beat value v on this board? Checks high cards first, so a beaten hand exits fast. */
+function plBeatable(v,bd,mine){var used=new Uint8Array(52);bd.forEach(function(c){used[c]=1;});mine.forEach(function(c){used[c]=1;});
+  for(var a=51;a>=0;a--){if(used[a])continue;for(var b=a-1;b>=0;b--){if(!used[b]&&plCombo(a,b,bd)>v)return true;}}return false;}
+/* the hero's draws: every unseen card that lifts the hand to three of a kind or better, grouped by what it makes, and how many of those make the nuts */
+/* what every hand gets from the board alone: trips if three board cards share a rank, a pair if two do. A card that only lifts you to that is not an out. */
+function plFloor(bd){var n={},m=0;bd.forEach(function(c){n[c>>2]=(n[c>>2]||0)+1;m=Math.max(m,n[c>>2]);});return m>=3?3:m===2?1:0;}
+var PL_DRN={3:"trips",4:"straight",5:"flush",6:"full house",7:"quads",8:"straight flush"};
+function plDraws(h,bd){var used=new Uint8Array(52);h.forEach(function(c){used[c]=1;});bd.forEach(function(c){used[c]=1;});
+  var cc=catOf(plEval(h,bd)),g={},outs=0,nuts=0,unseen=0;
+  for(var c=0;c<52;c++){if(used[c])continue;unseen++;var nb=bd.concat([c]),nv=plEval(h,nb),nc=catOf(nv);
+    if(nc>cc&&nc>=3&&nc>plFloor(nb)){outs++;g[nc]=g[nc]||{n:0,nut:0};g[nc].n++;if(!plBeatable(nv,nb,h)){nuts++;g[nc].nut++;}}}
+  var p=bd.length===3?1-((unseen-outs)*(unseen-outs-1))/(unseen*(unseen-1)):outs/unseen;
+  return {outs:outs,nuts:nuts,unseen:unseen,p:p,groups:Object.keys(g).map(Number).sort(function(x,y){return y-x;}).map(function(k){return {cat:k,name:PL_DRN[k],n:g[k].n,nut:g[k].nut};})};}
+function plOrd(n){return n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");}
+function plGuideRender(){var el=$("po-guide");if(!el||!PL||!PLH)return;var on=S.settings.plGuide!==false,hs=PLH.s[0];$("plo").classList.toggle("gon",on);el.classList.toggle("glass",on);
+  el.onclick=function(e){if(e.target.closest&&e.target.closest("[data-gt]")){S.settings.plGuide=!on;save();plGuideRender();}};
+  if(!on)return setHTML(el,"off","<button class='gtog' data-gt='1'>Show hand guide</button>");
+  var hide="<button class='gtog' data-gt='1' aria-label='Hide the hand guide'>Hide</button>";
+  if(!hs)return setHTML(el,"out",hide+"<div class='pg-gk'>Hand guide</div><div class='pg-gl muted'>You're sitting this hand out.</div>");
+  var k=PLH.id+"|"+PLH.board.length+"|"+(hs.folded?1:0);if(PL_GD.k!==k){PL_GD.k=k;PL_GD.h=plGuideHTML(plGuideData(hs.cards,PLH.board,hs.folded),hs.folded);}
+  setHTML(el,"g"+k,hide+PL_GD.h);}
+function plGuideData(h,bd,folded){
+  if(bd.length<3){var pc=plPct(h);return {pre:true,shape:plShape(h),top:Math.max(1,Math.round((1-pc)*100))};}
+  var tiers=plTiers(bd,h),mv=folded?-1:plEval(h,bd),mt=folded?null:handName(mv),idx=-1;
+  tiers.forEach(function(t,i){if(t.name===mt)idx=i;});
+  var above=idx<0?0:tiers.slice(0,idx).filter(function(t){return t.opp>0;}).length;
+  return {pre:false,flop:bd.length===3,tiers:tiers.slice(0,3),idx:idx,mine:mt,above:above,boardOnly:!folded&&catOf(mv)>0&&catOf(mv)<=plFloor(bd),nutNow:!folded&&!plBeatable(mv,bd,h),
+    draws:!folded&&bd.length<5?plDraws(h,bd):null};}
+function plGuideHTML(d,folded){
+  if(d.pre)return "<div class='pg-gk'>Before the flop</div><div class='pg-gl'><b>"+d.shape+"</b></div><div class='pg-gl'>"+(d.top<=50?"Top "+d.top+"%":"Bottom "+(100-d.top)+"%")+" of starting hands</div><div class='pg-gl muted'>Solid players play about the top 25%, and want all four cards working together.</div>";
+  var out="<div class='pg-gk'>Best hands possible on this board</div>";
+  d.tiers.forEach(function(t,i){var you=i===d.idx;out+="<div class='pg-gl pg-gt"+(you?" you":"")+"'><span class='pg-gn'>"+(i+1)+"</span><span class='pg-gtx'><b>"+t.name.replace(/^a /,"")+"</b> · "+plNeeds(t)+"</span>"+(you?"<span class='pg-gy'>You</span>":t.opp===0&&!folded?"<span class='pg-gb'>You block it</span>":"")+"</div>";});
+  if(folded)return out+"<div class='pg-gl muted'>You folded. Watch who shows up with the top hands.</div>";
+  var rank=d.nutNow?"<b class='pg-gg'>The nuts.</b> Nothing beats you right now.":!d.above?"<b>Close to the nuts.</b> Only a bigger kicker in the same hand type beats you.":(d.idx<3?"<b>"+plOrd(d.idx+1)+" best.</b> ":"")+"<b>"+d.above+" hand type"+(d.above===1?"":"s")+" beat"+(d.above===1?"s":"")+" you.</b>";
+  out+="<div class='pg-gl'>You: "+d.mine.replace(/^a /,"")+(d.boardOnly?" (on the board, everyone has it)":"")+" · "+rank+"</div>";
+  if(d.draws){var w=d.draws;
+    out+=w.outs?"<div class='pg-gl'>Draws: <b>"+w.outs+" out"+(w.outs===1?"":"s")+", "+Math.round(w.p*100)+"% "+(d.flop?"by the river":"on the river")+"</b> · "+w.groups.map(function(x){return x.name+" "+x.n+(x.nut?(x.nut===x.n?" (nuts)":" ("+x.nut+" nuts)"):"");}).join(" · ")+"</div>"
+      :"<div class='pg-gl muted'>No draws to trips or better.</div>";}
+  return out;}
+
 /* ---- table setup ---- */
 function plSit(id,resume){if(!resume){var st=plStake(id),why=lockReason(st.req,st.buy);if(why)return toast(why);S.bankroll-=st.buy;var ps=[{name:"You",hero:true,stack:st.buy,skill:"hero",out:false}],taken=["You"];
     shuffle(st.arch.slice()).forEach(function(k){var b=archBot(k,st.buy,taken);taken.push(b.name);ps.push(b);});
@@ -6890,7 +6979,8 @@ function plRules(){showModal("<h2>Pot-Limit Omaha</h2><div style='font-size:.92r
   "<p style='margin:0'><b>Four cards, use exactly two.</b> Your hand is always two of your four cards plus three from the board. Four hearts in your hand and one on the board is not a flush. One spade in your hand and four on the board is not a flush either.</p>"+
   "<p style='margin:0'><b>Pot limit.</b> The most you can bet is the pot. A pot raise is: call first, then raise the size of the pot after your call. The Pot button does this math for you.</p>"+
   "<p style='margin:0'><b>Same as Hold'em:</b> blinds, the four betting rounds, and hand rankings.</p>"+
-  "<p style='margin:0'><b>What wins:</b> play hands where all four cards work together, draw to the best possible hand, and know what the best hand on the board is every street.</p></div>",[["Got it",function(){},"brass"]]);}
+  "<p style='margin:0'><b>What wins:</b> play hands where all four cards work together, draw to the best possible hand, and know what the best hand on the board is every street.</p>"+
+  "<p style='margin:0'><b>Hand guide.</b> The panel under your cards lists the three best hands this board allows and the two cards each one needs, where your hand ranks, and your outs to trips or better (how many make the nuts). Tap Hide to play without it.</p></div>",[["Got it",function(){},"brass"]]);}
 
 /* ---- rendering ---- */
 function plRender(){if(!PL||!PLH)return;var W5=PLH.done&&PLH.showdown?PLH.best:null;
@@ -6913,7 +7003,7 @@ function plRender(){if(!PL||!PLH)return;var W5=PLH.done&&PLH.showdown?PLH.best:n
     hc.innerHTML=hs?hs.cards.map(function(c,j){var w=hw&&hw.indexOf(c)>=0?"w5":"";return "<span class='dwc plc'>"+(first?flipHTML(c,"lg",0.25+j*0.12,w):cardStatic(c,"lg",w))+"</span>";}).join(""):"";}
   hc.classList.toggle("plfold",!!(hs&&hs.folded));
   setText($("po-hstack"),money(PL.players[0].stack));setHTML($("po-hav"),"h"+JSON.stringify(heroAv()),avatarSVG(heroAv()));
-  setText($("po-hsub"),hs?plHandName(hs.cards,PLH.board):"");
+  setText($("po-hsub"),hs?plHandName(hs.cards,PLH.board):"");plGuideRender();
   var net=PL.players[0].stack-PLH.heroStart;
   setText($("po-hact"),hs?(PLH.done?(PLH.winners[0]?"You win "+money(PLH.winners[0]):net<0?"This hand: −"+money(-net):"This hand: even"):(hs.sb>0?"In: "+money(hs.sb)+"  ":"")+hs.label):"");
   var hcls="hero glass";if(!PLH.done&&PLH.toAct===0&&hs&&!hs.folded)hcls+=" turn";if(PLH.done&&PLH.winners[0])hcls+=" win";$("po-hero").className=hcls;
