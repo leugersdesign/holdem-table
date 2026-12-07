@@ -2000,7 +2000,7 @@ function endHand(sd){
   try{var w0=Object.keys(H.winners||{}).map(Number)[0];if(w0!==undefined){var tgt=w0===0?$("g-hero"):SEAT_EL[w0];var pe=$("g-pot");flyChips([pe,pe,pe],tgt);}}catch(e){}
   if(over){var tt=T,place=T.players[0].out?T.players[0].place:1;setTimeout(function(){if(T===tt)eventEnd(place);},1100);}
   else if(cleared){var t2=T;setTimeout(function(){if(T===t2)stageCleared();},1100);}
-  else if(H.skip&&!(H.sbd&&H.sbd.length)){var hid=H.id;setTimeout(function(){if(H&&H.id===hid&&H.done)startHand();},500);}
+  else if(H.skip&&!sbLeak()){var hid=H.id;setTimeout(function(){if(H&&H.id===hid&&H.done)startHand();},500);}
 }
 
 
@@ -2514,12 +2514,13 @@ function render(){
   else{var ev=EV(T.ev),adv=ev.stages[T.stage];info="<b>"+(T.ladder!==undefined?(T.duel?"Duel vs "+T.players[1].name+" \u00b7 "+money(T.duel.prize)+" pot":"Ladder rung "+(T.ladder+1)+": vs "+T.players[1].name):ev.n)+"</b><br>"+(ev.stages.length>1?(adv===0?"Final table":"Stage "+(T.stage+1)+"/"+ev.stages.length+", top "+adv+" advance")+" \u00b7 ":"")+T.sb+"/"+T.bb+" \u00b7 up in "+(8-T.handNo%8);}
   if($("g-info").innerHTML!==info)$("g-info").innerHTML=info;
 }
+function sbLeak(){return !!(H&&H.sbd&&H.sbd.some(function(r){return r.gr==="Leak";}));}
 function renderControls(){
   var c=$("g-controls");if(!T){c.innerHTML="";return;}
   if(T.over){c.innerHTML="<div class='waiting glass'>"+(T.players[0].out?"You're out.":"Table finished.")+"</div>";return;}
   if(!H||H.done){
-    if(H&&H.skip&&!(H.sbd&&H.sbd.length)){c.innerHTML="<div class='waiting glass'>Dealing the next hand...</div>";return;}
-    c.innerHTML=SB.endHTML()+"<div class='actions one'><button class='btn brass' id='c-next'>Deal next hand</button></div>"+(T.home&&!T.pass?"<div class='devrow'><button id='c-str' aria-pressed='"+(heroStraddle()!=="off")+"'>Straddle: "+({off:"off",utg:"under the gun",btn:"button",both:"UTG and button"}[heroStraddle()])+"</button></div>":"");
+    if(H&&H.skip&&!sbLeak()){c.innerHTML="<div class='waiting glass'>Dealing the next hand...</div>";return;}
+    c.innerHTML="<div class='actions one'><button class='btn brass' id='c-next'>Deal next hand</button></div><div style='max-height:58px;overflow-y:auto;margin-top:6px'>"+SB.endHTML()+"</div>"+(T.home&&!T.pass?"<div class='devrow'><button id='c-str' aria-pressed='"+(heroStraddle()!=="off")+"'>Straddle: "+({off:"off",utg:"under the gun",btn:"button",both:"UTG and button"}[heroStraddle()])+"</button></div>":"");
     if($("c-str"))$("c-str").onclick=function(){openTableMenu("holdem");};
     $("c-next").onclick=startHand;c.querySelectorAll("[data-sbi]").forEach(function(b){b.onclick=function(){SB.open("detail",H.sbd[+b.dataset.sbi]);};});return;
   }
