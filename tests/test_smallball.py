@@ -120,3 +120,15 @@ def test_range_charts_grade_every_starting_hand_in_the_spot():
     assert r['n'] == 169 and r['AA'] in ('r25', 'r35', 'r25/r35') and r['o72'] == 'fold', r
     assert r['AKo'] == 'b33' and len(r['keys']) >= 2, r          # top pair good kicker, dry board: a third of the pot
     assert r['aa'] is None and r['live'], r                       # no aces left: the AA cell is empty
+
+
+def test_opponents_show_at_showdown_and_when_you_win():
+    r = engine().run('''seedRNG(5);__t.table({seats:6});T.players[0].hero=true;H=null;startHand();
+      H.seats.forEach(function(i){if(i)H.s[i].folded=true;});H.s[0].folded=false;
+      H.hist=[{i:2,st:0,a:"call"},{i:3,st:0,a:"fold"},{i:4,st:1,a:"check"},{i:4,st:1,a:"fold"}];
+      H.winners={0:10};H.showdown=false;var won=revealList();
+      H.winners={2:10};var lost=revealList();
+      H.s[2].folded=false;H.showdown=true;var sd=revealList();
+      return {won:won,lost:lost,sd:sd};''')
+    assert r['won'] == {'2': 'forced', '4': 'forced'}, r     # put chips in or saw the flop: forced to show
+    assert r['lost'] == {} and r['sd'] == {'2': 'show'}, r

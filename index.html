@@ -923,6 +923,10 @@ svg text{font-family:var(--body);font-size:12px}
 .gt td.g-c,.dopt.dgood{color:var(--leaf)}
 .seat.folded,.seat.out{opacity:1;filter:none}
 .seat.folded .scards,.seat.out .scards{visibility:hidden}
+.seat.shown .scards{visibility:visible!important;z-index:3;transform:scale(1.35);transform-origin:50% 100%}
+.seat.shown .bw{display:none}
+.seat.shown .scards .pc{box-shadow:0 0 0 2px var(--accent,#f5b942)}
+.shownrow{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 10px;margin-top:6px;border-radius:10px;background:var(--line);font-size:.85rem}.shownrow b{font-weight:800}.shownrow .fd{opacity:.75}
 .seat.folded .av,.seat.out .av{filter:brightness(.5) saturate(.25)}
 .seat.folded .meta,.seat.out .meta{border-image-source:var(--f-well)}
 .seat.folded .nm,.seat.folded .stk{color:var(--mist)}
@@ -1952,14 +1956,19 @@ function showdown(){
   H.showdown=true;H.vals=vals;
   var topW=Object.keys(H.winners).map(Number).sort(function(a,b){return vals[b]-vals[a];})[0];
   H.best5=best5(H.s[topW].cards.concat(H.board));H.banner=(topW===0?"You win":T.players[topW].name+" wins")+" with "+handName(vals[topW]);
-  if(rit){var bw=function(vv){var b=-1,w=lv[0];lv.forEach(function(i){if(vv[i]>b){b=vv[i];w=i;}});return w===0?"you":T.players[w].name;};H.banner="Board 1: "+bw(vals)+" \u00b7 Board 2: "+bw(vals2);logLine("Second board: "+H.board2.map(cardTxt).join(" ")+".");}H.bannerUntil=Date.now()+(H.skip?600:3000);setTimeout(render,H.skip?650:3100);
+  if(rit){var bw=function(vv){var b=-1,w=lv[0];lv.forEach(function(i){if(vv[i]>b){b=vv[i];w=i;}});return w===0?"you":T.players[w].name;};H.banner="Board 1: "+bw(vals)+" \u00b7 Board 2: "+bw(vals2);logLine("Second board: "+H.board2.map(cardTxt).join(" ")+".");}H.bannerUntil=Date.now()+3000;setTimeout(render,3100);
   var lk=luckCheck();if(lk)H.log.push("Luck check: with every card known, you were "+p1(lk.flop)+" to win on the flop and "+p1(lk.turn)+" on the turn.");
   var parts=Object.keys(H.winners).map(function(i){i=+i;return (T.players[i].hero?"You win ":T.players[i].name+" wins ")+chips(H.winners[i])+" with "+handName(vals[i]);});
   logLine(parts.join(". ")+".");
   endHand(true);
 }
+function revealList(){var out={},hs=H.s[0],won=H.winners&&H.winners[0]&&hs&&!hs.folded&&H.seats.indexOf(0)>=0;
+  H.seats.forEach(function(i){if(i===0||!H.s[i])return;var s=H.s[i];
+    if(H.showdown&&!s.folded){out[i]="show";return;}
+    if(won&&s.folded&&(H.hist||[]).some(function(e){return e.i===i&&(e.st>=1||e.a==="call"||e.a==="raise"||e.a==="bet");}))out[i]="forced";});
+  return out;}
 function endHand(sd){
-  H.done=true;T.handNo++;
+  H.done=true;T.handNo++;try{H.rev=revealList();}catch(e){H.rev={};}
   var hero=T.players[0],inHand=H.seats.indexOf(0)>=0&&!T.pass;
   hudHand();
   if(inHand){
@@ -2009,7 +2018,7 @@ function endHand(sd){
   try{var w0=Object.keys(H.winners||{}).map(Number)[0];if(w0!==undefined){var tgt=w0===0?$("g-hero"):SEAT_EL[w0];var pe=$("g-pot");flyChips([pe,pe,pe],tgt);}}catch(e){}
   if(over){var tt=T,place=T.players[0].out?T.players[0].place:1;setTimeout(function(){if(T===tt)eventEnd(place);},1100);}
   else if(cleared){var t2=T;setTimeout(function(){if(T===t2)stageCleared();},1100);}
-  else if(H.skip&&!sbLeak()){var hid=H.id;setTimeout(function(){if(H&&H.id===hid&&H.done)startHand();},500);}
+  else if(H.skip&&!sbLeak()){var hid=H.id,wait=H.rev&&Object.keys(H.rev).length?3500:500;setTimeout(function(){if(H&&H.id===hid&&H.done)startHand();},wait);}
 }
 
 
@@ -2466,11 +2475,11 @@ function render(){
   var fr=null;
   for(var i=1;i<NS();i++){
     var p=T.players[i],el=SEAT_EL[i],s=H&&H.s[i],cls=["seat"];
-    if(p.out)cls.push("out");if(s&&s.folded)cls.push("folded");
+    if(p.out)cls.push("out");if(s&&s.folded)cls.push("folded");if(s&&H.done&&H.rev&&H.rev[i])cls.push("shown");
     if(H&&!H.done&&H.toAct===i&&s&&canAct(i))cls.push("turn");
     if(H&&H.done&&H.winners&&H.winners[i])cls.push("win");
     var c=cls.join(" ");if(el.className!==c)el.className=c;
-    var show=s&&!s.folded,face=show&&H.done&&H.showdown,sc=el.querySelector(".scards"),ck=(H?H.id:"x")+"|"+(show?(face?"f"+(W5?"w":""):"b"):"n");
+    var rv=!!(s&&H.done&&H.rev&&H.rev[i]),show=(s&&!s.folded)||rv,face=rv||(show&&H.done&&H.showdown),sc=el.querySelector(".scards"),ck=(H?H.id:"x")+"|"+(show?(face?"f"+(W5?"w":""):"b"):"n");
     if(sc.dataset.k!==ck){
       var html="";
       if(show&&face)html=s.cards.map(function(x){return anim?flipHTML(x,"xs",0,W5&&W5.indexOf(x)>=0?"w5":""):cardStatic(x,"xs",W5&&W5.indexOf(x)>=0?"w5":"");}).join("");
@@ -2523,13 +2532,16 @@ function render(){
   else{var ev=EV(T.ev),adv=ev.stages[T.stage];info="<b>"+(T.ladder!==undefined?(T.duel?"Duel vs "+T.players[1].name+" \u00b7 "+money(T.duel.prize)+" pot":"Ladder rung "+(T.ladder+1)+": vs "+T.players[1].name):ev.n)+"</b><br>"+(ev.stages.length>1?(adv===0?"Final table":"Stage "+(T.stage+1)+"/"+ev.stages.length+", top "+adv+" advance")+" \u00b7 ":"")+T.sb+"/"+T.bb+" \u00b7 up in "+(8-T.handNo%8);}
   if($("g-info").innerHTML!==info)$("g-info").innerHTML=info;
 }
+function shownHTML(){if(!H||!H.rev)return "";var ks=Object.keys(H.rev).map(Number);if(!ks.length)return "";
+  return "<div class='shownrow'>"+ks.map(function(i){var s=H.s[i],nm=s.cards.map(cardTxt).join(" "),hn="";try{if(H.board.length>=3)hn=" \u00b7 "+handName(evaluate(s.cards.concat(H.board)));}catch(e){}
+    return "<span"+(H.rev[i]==="forced"?" class='fd'":"")+"><b>"+T.players[i].name+"</b> "+nm+hn+(H.rev[i]==="forced"?" (folded)":"")+"</span>";}).join("")+"</div>";}
 function sbLeak(){return !!(H&&H.sbd&&H.sbd.some(function(r){return r.gr==="Leak";}));}
 function renderControls(){
   var c=$("g-controls");if(!T){c.innerHTML="";return;}
   if(T.over){c.innerHTML="<div class='waiting glass'>"+(T.players[0].out?"You're out.":"Table finished.")+"</div>";return;}
   if(!H||H.done){
-    if(H&&H.skip&&!sbLeak()){c.innerHTML="<div class='waiting glass'>Dealing the next hand...</div>";return;}
-    c.innerHTML="<div class='actions one'><button class='btn brass' id='c-next'>Deal next hand</button></div><div style='max-height:58px;overflow-y:auto;margin-top:6px'>"+SB.endHTML()+"</div>"+(T.home&&!T.pass?"<div class='devrow'><button id='c-str' aria-pressed='"+(heroStraddle()!=="off")+"'>Straddle: "+({off:"off",utg:"under the gun",btn:"button",both:"UTG and button"}[heroStraddle()])+"</button></div>":"");
+    if(H&&H.skip&&!sbLeak()){c.innerHTML="<div class='waiting glass'>Dealing the next hand...</div>"+shownHTML();return;}
+    c.innerHTML="<div class='actions one'><button class='btn brass' id='c-next'>Deal next hand</button></div><div style='max-height:58px;overflow-y:auto;margin-top:6px'>"+shownHTML()+SB.endHTML()+"</div>"+(T.home&&!T.pass?"<div class='devrow'><button id='c-str' aria-pressed='"+(heroStraddle()!=="off")+"'>Straddle: "+({off:"off",utg:"under the gun",btn:"button",both:"UTG and button"}[heroStraddle()])+"</button></div>":"");
     if($("c-str"))$("c-str").onclick=function(){openTableMenu("holdem");};
     $("c-next").onclick=startHand;c.querySelectorAll("[data-sbi]").forEach(function(b){b.onclick=function(){SB.open("detail",H.sbd[+b.dataset.sbi]);};});return;
   }
