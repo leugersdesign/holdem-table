@@ -109,3 +109,14 @@ def test_every_hero_decision_in_a_session_is_graded_and_counted():
         hands++;}
       var st=S.sb||{};return {dec:dec,n:st.n,best:st.best,hands:hands};''')
     assert r['dec'] > 50 and r['n'] == r['dec'], r
+
+
+def test_range_charts_grade_every_starting_hand_in_the_spot():
+    r = engine().run('''var X=SB._t,L=function(rg,lab){var c=rg.cells.filter(function(x){return x.lab===lab;})[0];return c&&c.k;};
+      var pre=X.rangeOf("openG",{pos:"BTN",st:100}),post=X.rangeOf("cbetG",{b:["Kc","7d","2h"],ip:true,mu:false,opp:"casual",pot:7}),
+          blocked=X.rangeOf("riverG",{b:["As","Ah","Ad","Kc","Kd"],ip:true,opp:"tight",sl:false,pot:20});
+      var me=__t.preSpot({hero:"7s7d",pos:"CO",opps:[{arch:"station",pos:"BTN"},{arch:"nit",pos:"SB"},{arch:"tag",pos:"BB"}],actions:[]});var sp=SB.spot();
+      return {n:pre.cells.length,AA:L(pre,"AA"),o72:L(pre,"72o"),AKo:L(post,"AKo"),keys:post.keys,aa:L(blocked,"AA"),live:!!(sp.gn&&sp.gc&&X.rangeOf(sp.gn,sp.gc).cells.length===169)};''')
+    assert r['n'] == 169 and r['AA'] in ('r25', 'r35', 'r25/r35') and r['o72'] == 'fold', r
+    assert r['AKo'] == 'b33' and len(r['keys']) >= 2, r          # top pair good kicker, dry board: a third of the pot
+    assert r['aa'] is None and r['live'], r                       # no aces left: the AA cell is empty

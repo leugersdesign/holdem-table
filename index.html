@@ -1073,6 +1073,15 @@ svg text{font-family:var(--body);font-size:12px}
 .sbhd{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;margin-bottom:4px}.sbhd span{color:var(--muted)}
 .sbrow{display:flex;justify-content:space-between;width:100%;min-height:40px;align-items:center;padding:6px 4px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);font-size:.9rem;cursor:pointer;text-align:left}
 .sbdet .sbgr{font-family:var(--display);font-weight:800;font-size:1.5rem;color:var(--g)}
+.sbrange{margin:12px 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sbrhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sbrhd span{color:var(--muted);font-size:.9rem}
+.sbrnote{font-size:.85rem;color:var(--muted)}
+.rgrid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;margin:8px 0}
+.rgrid i{font-style:normal;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(7px,2.1vw,10px);font-weight:700;color:#fff;border-radius:3px;text-shadow:0 1px 1px #0008;letter-spacing:-.02em}
+.rgrid i.na{color:var(--muted);outline:1px dashed var(--line)}
+.rgrid i.me{outline:3px solid #fff;outline-offset:-1px;z-index:1;box-shadow:0 0 0 2px #000}
+.rleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.85rem}.rleg span{display:inline-flex;align-items:center;gap:5px}.rleg i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.sbsteps{margin-bottom:10px;display:flex;overflow-x:auto}.sbsteps button{flex:1;min-width:64px;display:flex;flex-direction:column;align-items:center;line-height:1.1;border-bottom:3px solid var(--g)}.sbsteps small{font-size:.72rem;opacity:.8}
 .sbdet p{margin:8px 0}.sbrule{padding:8px 10px;border-radius:10px;background:var(--line)}
 .sbpath ol{margin:6px 0 12px;padding-left:1.3em}.sbpath li{margin:4px 0}.sbpath li span{font-weight:800}.sbpath li span::before{content:"\2192  "}.sbpath .end{font-weight:800;color:var(--g)}
 .fctabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.fctabs button{flex:1 1 30%}
@@ -4939,18 +4948,47 @@ var SB=(function(){
       var heroRaised=ms.some(function(e){return e.i===0&&e.a==="raise";}),raises=ms.filter(function(e){return e.a==="raise";}).length;
       var limpers=0;try{limpers=limpersIn();}catch(e){limpers=ms.filter(function(e){return e.a==="call"&&e.toCall<=bb*(H.straddle!==undefined?2:1);}).length;}
       if(heroRaised&&raises>=2){var myTo=0;ms.forEach(function(e){if(e.i===0&&e.to)myTo=e.to;});var r3=H.preAgg;
-        return wrap(vs3G({h:h,ip:ipVs([r3]),d10:L.toCall<=0.1*stack,minr:H.cur<=2*myTo,pct:Math.round(100*L.toCall/stack)}),base,"pre");}
-      if(raises>=2)return wrap(coldG({h:h}),base,"pre");
+        return wrapG("vs3G",{h:h,ip:ipVs([r3]),d10:L.toCall<=0.1*stack,minr:H.cur<=2*myTo,pct:Math.round(100*L.toCall/stack)},base,"pre");}
+      if(raises>=2)return wrapG("coldG",{h:h},base,"pre");
       if(raises===1){var rI=H.preAgg,rp=seat(H.pos[rI]||"MP"),vi=rp==="UTG"?0:rp==="MP"?1:2;
-        return wrap(faceRG({h:h,opp:oppType(rI),ip:pos!=="SB"&&pos!=="BB"&&ipVs([rI]),bb:pos==="BB",sb:pos==="SB",d10:L.toCall<=0.1*stack,vi:vi,vp:H.pos[rI]||"",st:st,pct:Math.round(100*L.toCall/stack)}),base,"pre");}
-      if(limpers>0||(pos==="BB"&&L.toCall===0))return wrap(limpG({h:h,pos:pos,limpers:Math.max(1,limpers),st:st}),base,"pre");
-      return wrap(openG({h:h,pos:pos,st:st}),base,"pre");}
+        return wrapG("faceRG",{h:h,opp:oppType(rI),ip:pos!=="SB"&&pos!=="BB"&&ipVs([rI]),bb:pos==="BB",sb:pos==="SB",d10:L.toCall<=0.1*stack,vi:vi,vp:H.pos[rI]||"",st:st,pct:Math.round(100*L.toCall/stack)},base,"pre");}
+      if(limpers>0||(pos==="BB"&&L.toCall===0))return wrapG("limpG",{h:h,pos:pos,limpers:Math.max(1,limpers),st:st},base,"pre");
+      return wrapG("openG",{h:h,pos:pos,st:st},base,"pre");}
     var pot=potTotal()/bb,ip=ipVs(opps),mu=opps.length>=2,c={h:h,b:b,ip:ip,mu:mu,opp:opp,pot:pot};
-    if(L.toCall>0){c.call=Math.min(L.toCall,T.players[0].stack)/bb;c.raised=ms.some(function(e){return e.i===0&&(e.a==="bet"||e.a==="raise");});return wrap(faceG(c),base,"post");}
-    if(H.street===1)return wrap(cbetG(c),base,"post");
-    if(H.street===2){var f1=hist.filter(function(e){return e.st===1;});c.float=f1.some(function(e){return e.i===0&&e.a==="call";})&&!f1.some(function(e){return e.i===0&&(e.a==="bet"||e.a==="raise");});return wrap(turnG(c),base,"post");}
+    if(L.toCall>0){c.call=Math.min(L.toCall,T.players[0].stack)/bb;c.raised=ms.some(function(e){return e.i===0&&(e.a==="bet"||e.a==="raise");});return wrapG("faceG",c,base,"post");}
+    if(H.street===1)return wrapG("cbetG",c,base,"post");
+    if(H.street===2){var f1=hist.filter(function(e){return e.st===1;});c.float=f1.some(function(e){return e.i===0&&e.a==="call";})&&!f1.some(function(e){return e.i===0&&(e.a==="bet"||e.a==="raise");});return wrapG("turnG",c,base,"post");}
     var sl=hist.some(function(e){return e.st>=2&&e.i!==0&&(e.a==="bet"||e.a==="raise");})||hist.some(function(e,k){return e.st===2&&e.i===0&&(e.a==="bet"||e.a==="raise")&&hist.slice(k+1).some(function(x){return x.st===2&&x.i!==0&&x.a==="call";});});
-    c.sl=sl;return wrap(riverG(c),base,"post");}
+    c.sl=sl;return wrapG("riverG",c,base,"post");}
+  var GR={openG:openG,limpG:limpG,faceRG:faceRG,vs3G:vs3G,coldG:coldG,cbetG:cbetG,turnG:turnG,faceG:faceG,riverG:riverG};
+  function wrapG(name,c,base,ph){var r=wrap(GR[name](c),base,ph);r.gn=name;r.gc=JSON.parse(JSON.stringify(c));return r;}
+  /* ---------- range charts: grade every starting hand in the same spot ---------- */
+  var AGG={fold:0,check:1,limp:2,call:2,r25:3,b33:3,"3b3":4,b50:4,b75:5,r35:5,"3b4":6,b100:6,rz:7,allin:8};
+  var RPAL=["#5d6472","#3f78c2","#36a6b8","#46a861","#a3b83a","#e0a83a","#e0703a","#d2473f","#a43a8f"];
+  var RKS="AKQJT98765432";
+  function rangeOf(gn,gc){var gf=GR[gn];if(!gf)return null;var bd=gc.b||[],used={};bd.forEach(function(c){used[c]=1;});
+    var cells=[],groups={};
+    for(var i=0;i<13;i++)for(var j=0;j<13;j++){var r1=RKS[i],r2=RKS[j],lab,combos=[];
+      if(i===j){lab=r1+r1;for(var x=0;x<4;x++)for(var y=x+1;y<4;y++)combos.push([r1+SU2[x],r1+SU2[y]]);}
+      else if(j>i){lab=r1+r2+"s";for(var x=0;x<4;x++)combos.push([r1+SU2[x],r2+SU2[x]]);}
+      else{lab=r2+r1+"o";for(var x=0;x<4;x++)for(var y=0;y<4;y++)if(x!==y)combos.push([r2+SU2[x],r1+SU2[y]]);}
+      var tally={},bestK=null,bestN=0;
+      combos.forEach(function(h){if(used[h[0]]||used[h[1]])return;var g;try{var c=JSON.parse(JSON.stringify(gc));c.h=h;g=gf(c).g;}catch(e){return;}
+        var k=g.best.join("/");tally[k]=(tally[k]||0)+1;if(tally[k]>bestN){bestN=tally[k];bestK=k;}});
+      if(bestK)groups[bestK]=1;cells.push({lab:lab,k:bestK,mix:Object.keys(tally).length>1});}
+    var keys=Object.keys(groups).sort(function(p,q){var sc=function(z){var t=z.split("/");return t.reduce(function(m,x){return m+(AGG[x]||0);},0)/t.length;};return sc(p)-sc(q);});
+    var col={};keys.forEach(function(k,i){col[k]=RPAL[Math.min(RPAL.length-1,Math.round(i*(RPAL.length-1)/Math.max(1,keys.length-1)))];});
+    if(keys.length===1)col[keys[0]]=RPAL[0];
+    return {cells:cells,keys:keys,col:col};}
+  function handLab(h){var a=h[0],b=h[1];if(RKS.indexOf(a[0])>RKS.indexOf(b[0])){var t=a;a=b;b=t;}return a[0]===b[0]?a[0]+b[0]:a[0]+b[0]+(a[1]===b[1]?"s":"o");}
+  function cardTxt(c){return c[0].replace("T","10")+SYM2[c[1]];}
+  function klab(k){return k.split("/").map(function(x){return LB[x];}).join(" or ");}
+  function rangeHTML(r){if(!r||!r.gn)return "";var rg=rangeOf(r.gn,r.gc);if(!rg)return "";var me=handLab(r.h);
+    return "<div class='sbrange'><div class='sbrhd'><b>Range chart</b><span>"+SN[r.street]+(r.b&&r.b.length?" \u00b7 "+r.b.map(cardTxt).join(" "):"")+"</span></div>"+
+      "<p class='sbrnote'>What small ball does with every starting hand in this exact spot. Your hand is outlined"+(r.k?", and you chose <b>"+LB[r.k]+"</b>":"")+".</p>"+
+      "<div class='rgrid'>"+rg.cells.map(function(c){return "<i class='"+(c.lab===me?"me":"")+(c.k?"":" na")+"' style='background:"+(c.k?rg.col[c.k]:"transparent")+"'"+(c.k?" title='"+c.lab+": "+klab(c.k)+"'":"")+">"+c.lab+"</i>";}).join("")+"</div>"+
+      "<div class='rleg'>"+rg.keys.map(function(k){return "<span><i style='background:"+rg.col[k]+"'></i>"+klab(k)+"</span>";}).join("")+"</div>"+
+      (r.street>0?"<p class='sbrnote'>After the flop each cell uses every suit combo that the board allows and shows the most common answer.</p>":"")+"</div>";}
   function wrap(r,base,ph){r.h=base.h;r.b=base.b;r.st=H.street;r.ph=ph;r.tab=TAB[r.d];r.fp=auto(FC[r.tab],r.f);return r;}
   /* the engine action, as one of the small-ball answers */
   function keyOf(d,sp){var a=d[0],L=legal(0),bb=T.bb,stack=T.players[0].stack+H.s[0].sb;
@@ -4970,7 +5008,7 @@ var SB=(function(){
     var k=keyOf(d,sp),g=sp.g,gr,tag=null,note;
     if(g.best.indexOf(k)>=0){gr="Best";note="Good play.";}else if(g.ok[k]){gr="OK";note=g.ok[k];}else{gr="Leak";var lk=g.leak[k]||g.def||["too loose","This loses money here."];tag=lk[0];note=lk[1];}
     var st=store();st.n++;st[gr==="Best"?"best":gr==="OK"?"ok":"leak"]++;if(tag)st.tags[tag]=(st.tags[tag]||0)+1;var bd=st.by[sp.d]||(st.by[sp.d]={n:0,g:0});bd.n++;if(gr!=="Leak")bd.g++;
-    var rec={street:H.street,k:k,gr:gr,tag:tag,note:note,why:sp.why,rule:sp.rule,best:g.best,tab:sp.tab,p:sp.fp.p,steps:sp.fp.steps,leaf:sp.fp.leaf.a,h:sp.h,b:sp.b};
+    var rec={street:H.street,k:k,gr:gr,tag:tag,note:note,why:sp.why,rule:sp.rule,best:g.best,tab:sp.tab,p:sp.fp.p,steps:sp.fp.steps,leaf:sp.fp.leaf.a,h:sp.h,b:sp.b,gn:sp.gn,gc:sp.gc};
     H.sbd=H.sbd||[];H.sbd.push(rec);return rec;}
   function handDone(){if(!H||!H.sbd||!H.sbd.length||H.sbCounted)return;H.sbCounted=true;store().hands++;}
   var SN=["Preflop","Flop","Turn","River"],GC={Best:"var(--good)",OK:"var(--accent)",Leak:"var(--bad)"};
@@ -4978,9 +5016,11 @@ var SB=(function(){
     return "<button class='sbchip' id='sb-last' style='--g:"+GC[r.gr]+"'><b>"+r.gr+"</b>"+(r.tag?" · "+r.tag:"")+" <span>"+SN[r.street]+": "+LB[r.k]+"</span></button>";}
   function endHTML(){if(!H||!H.sbd||!H.sbd.length)return "";var lk=H.sbd.filter(function(r){return r.gr==="Leak";}).length;
     return "<div class='sbend glass'><div class='sbhd'><b>Small ball</b><span>"+(lk?lk+" leak"+(lk>1?"s":"")+" this hand":"No leaks this hand")+"</span></div>"+H.sbd.map(function(r,i){return "<button class='sbrow' data-sbi='"+i+"'><span>"+SN[r.street]+": "+LB[r.k]+"</span><b style='color:"+GC[r.gr]+"'>"+r.gr+"</b></button>";}).join("")+"</div>";}
-  function detailHTML(r){return "<div class='sbdet' style='--g:"+GC[r.gr]+"'><div class='sbgr'>"+r.gr+(r.tag?": "+r.tag:"")+"</div><p>"+SN[r.street]+", you chose <b>"+LB[r.k]+"</b>. "+r.note+"</p>"+(r.gr!=="Best"?"<p>Best play: <b>"+r.best.map(function(x){return LB[x];}).join(" or ")+"</b>.</p>":"")+
+  function detailHTML(r){return "<div class='sbdet' style='--g:"+GC[r.gr]+"'><div class='sbgr'>"+r.gr+(r.tag?": "+r.tag:"")+"</div><p>"+SN[r.street]+", you chose <b>"+LB[r.k]+"</b>. "+r.note+"</p>"+(r.gr!=="Best"?"<p>Best play: <b>"+r.best.map(function(x){return LB[x];}).join(" or ")+"</b>.</p>":"")+rangeHTML(r)+
     "<p>"+r.why+"</p><p class='sbrule'><b>Small ball rule:</b> "+r.rule+"</p><div class='sbpath'><b>Flowchart path</b><ol>"+r.steps.map(function(s){return "<li>"+s[0]+" <span>"+s[1]+"</span></li>";}).join("")+"<li class='end'>"+r.leaf+"</li></ol></div>"+
-    "<button class='btn brass pill' id='sb-tochart'>See it on the chart</button></div>";}
+    "<button class='btn brass pill' id='sb-tochart'>See it on the flowchart</button></div>";}
+  function stepsHTML(r){var L=(H&&H.sbd)||[];if(L.length<2||L.indexOf(r)<0)return "";var i=L.indexOf(r);
+    return "<div class='seg sbsteps'>"+L.map(function(x,j){return "<button data-sbs='"+j+"' aria-pressed='"+(j===i)+"' style='--g:"+GC[x.gr]+"'>"+SN[x.street]+"<small>"+LB[x.k]+"</small></button>";}).join("")+"</div>";}
   /* flowchart walker */
   var fcTab="pre",fcAll=false,sel={pre:[],flop:[],turn:[],bet:[],river:[]};
   function walk(n,p,i){if(n.a)return "<div class='fcleaf'>"+n.a+"</div>";
@@ -4994,12 +5034,14 @@ var SB=(function(){
     root.querySelectorAll(".fcop").forEach(function(b){b.onclick=function(){var d=+b.dataset.d;sel[fcTab]=sel[fcTab].slice(0,d).concat(+b.dataset.j);redraw();};});
     var r=root.querySelector("#fc-reset");if(r)r.onclick=function(){sel[fcTab]=[];fcAll=false;redraw();};
     var a=root.querySelector("#fc-all");if(a)a.onclick=function(){fcAll=!fcAll;redraw();};}
+  var fcView="flow",live0=null;
+  function liveHTML(){if(!live0)return "";return "<div class='seg fctabs'><button data-fcv='flow' aria-pressed='"+(fcView!=="range")+"'>Flowchart</button><button data-fcv='range' aria-pressed='"+(fcView==="range")+"'>Range for this spot</button></div>"+(fcView==="range"?rangeHTML(live0):"");}
   function setChart(tab,p){fcTab=tab;sel[tab]=p||[];fcAll=false;}
   /* the sheet: chart for the spot in front of you, or the details of a graded decision */
   function open(mode,r){
     var body=$("tools-body");
-    var draw=function(){$("tools-title").textContent=mode==="detail"?"Small ball grade":"Small ball flowchart";body.innerHTML=(mode==="detail"&&r?detailHTML(r):"")+(mode==="detail"?"":chartHTML());if(mode==="detail"){var bt=$("sb-tochart");if(bt)bt.onclick=function(){setChart(r.tab,r.p);mode="chart";draw();};}else wireChart(body,draw);};
-    if(mode==="chart"&&!r){var sp=null;try{sp=spot();}catch(e){}setChart(sp?sp.tab:fcTab,[]);}
+    var draw=function(){$("tools-title").textContent=mode==="detail"?"Small ball grade":"Small ball flowchart";body.innerHTML=(mode==="detail"&&r?stepsHTML(r)+detailHTML(r):"")+(mode==="detail"?"":liveHTML()+(fcView==="range"&&live0?"":chartHTML()));if(mode==="detail"){body.querySelectorAll("[data-sbs]").forEach(function(b){b.onclick=function(){r=H.sbd[+b.dataset.sbs];draw();body.scrollTop=0;};});var bt=$("sb-tochart");if(bt)bt.onclick=function(){setChart(r.tab,r.p);mode="chart";draw();};}else{body.querySelectorAll("[data-fcv]").forEach(function(b){b.onclick=function(){fcView=b.dataset.fcv;draw();};});if(!(fcView==="range"&&live0))wireChart(body,draw);}};
+    live0=null;if(mode==="chart"&&!r){var sp=null;try{sp=spot();}catch(e){}setChart(sp?sp.tab:fcTab,[]);if(sp&&sp.gn)live0={street:H.street,h:sp.h,b:sp.b,gn:sp.gn,gc:sp.gc,k:null};}
     draw();$("tools").hidden=false;$("scrim").hidden=false;}
   function statsHTML(){var st=store(),p=function(x){return st.n?Math.round(100*x/st.n)+"%":"0%";};
     var T5=["too loose","too tight","too big","too passive","too sticky"],mx=Math.max.apply(null,[1].concat(T5.map(function(t){return st.tags[t]||0;})));
@@ -5019,7 +5061,7 @@ var SB=(function(){
     ["People bluff far less than you think.","When raised after the flop with a medium hand, lean toward folding."]];
   function playbookHTML(){return "<ol class='sbpb'>"+PLAYBOOK.map(function(x){return "<li><b>"+x[0]+"</b>"+x[1]+"</li>";}).join("")+"</ol><p class='muted' style='font-size:.82rem'>A plain-language summary of the small-ball chapter in Daniel Negreanu's Power Hold'em Strategy, not its text. Updated for modern play in three places: value reraises with QQ+ and AK against casual players, a third-pot flop bet on dry boards, and bigger turn and river value bets against casual players. Seat-by-seat opening ranges and the casual or tight player read are also additions, since the book gives no seat chart.</p>";}
   return {spot:spot,judge:judge,handDone:handDone,chipHTML:chipHTML,endHTML:endHTML,detailHTML:detailHTML,open:open,statsHTML:statsHTML,playbookHTML:playbookHTML,chartHTML:chartHTML,wireChart:wireChart,setChart:setChart,auto:auto,FC:FC,LB:LB,
-    _t:{cat:cat,strength:strength,openG:openG,limpG:limpG,faceRG:faceRG,vs3G:vs3G,coldG:coldG,cbetG:cbetG,turnG:turnG,faceG:faceG,riverG:riverG,keyOf:keyOf,sc:sc}};
+    _t:{cat:cat,strength:strength,openG:openG,limpG:limpG,faceRG:faceRG,vs3G:vs3G,coldG:coldG,cbetG:cbetG,turnG:turnG,faceG:faceG,riverG:riverG,keyOf:keyOf,sc:sc,rangeOf:rangeOf}};
 })();
 
 /* ===== lobby ===== */
