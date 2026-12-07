@@ -1,0 +1,95 @@
+"""Small ball: the grading follows the rules from Negreanu's small-ball chapter, the flowchart and the grade always agree,
+and live hands are read correctly (which spot, which answer the hero's action was)."""
+from harness import engine
+
+RAND = '''var RK="23456789TJQKA",SU="shdc";function deck(){var d=[];for(var r=0;r<13;r++)for(var s=0;s<4;s++)d.push(RK[r]+SU[s]);return d;}
+function deal(n){var d=deck(),o=[];for(var i=0;i<n;i++)o.push(d.splice(Math.floor(RNG()*d.length),1)[0]);return o;}
+function pick(a){return a[Math.floor(RNG()*a.length)];}
+var X=SB._t,TABS={open:"pre",face:"pre",flop:"flop",turn:"turn",bet:"bet",river:"river"};
+function agree(r){var p=SB.auto(SB.FC[TABS[r.d]],r.f);return !!(p.leaf.k&&p.leaf.k.some(function(k){return r.g.best.indexOf(k)>=0;}));}'''
+
+def test_the_flowchart_and_the_grade_always_agree():
+    r = engine().run(RAND + '''seedRNG(7);var bad=[],n=0;
+      for(var i=0;i<4000;i++){var c=deal(7),h=c.slice(0,2),pos=pick(["UTG","UTG1","MP","HJ","CO","BTN","SB","BB"]),opp=pick(["casual","tight"]),list=[
+        X.openG({h:h,pos:pos,st:pick([8,18,40,100])}),
+        X.limpG({h:h,pos:pos,limpers:1+Math.floor(RNG()*3),st:100}),
+        X.faceRG({h:h,ip:RNG()<0.5,bb:pos==="BB",sb:pos==="SB",d10:RNG()<0.6,vi:Math.floor(RNG()*3),vp:"CO",st:100,pct:3}),
+        X.vs3G({h:h,ip:RNG()<0.5,d10:RNG()<0.5,minr:RNG()<0.2,pct:8}),
+        X.coldG({h:h}),
+        X.cbetG({h:h,b:c.slice(2,5),ip:RNG()<0.5,mu:RNG()<0.3,opp:opp,pot:7}),
+        X.turnG({h:h,b:c.slice(2,6),ip:RNG()<0.5,opp:opp,pot:14,float:RNG()<0.3}),
+        X.faceG({h:h,b:c.slice(2,2+pick([3,4,5])),opp:opp,raised:RNG()<0.2,ip:RNG()<0.5,mu:false,pot:20,call:pick([3,5,8,10])}),
+        X.riverG({h:h,b:c.slice(2,7),ip:RNG()<0.5,opp:opp,sl:RNG()<0.5,pot:26})];
+        list.forEach(function(r){n++;if(!agree(r)&&bad.length<5)bad.push([r.d,JSON.stringify(r.f),r.g.best]);});}
+      return {n:n,bad:bad};''')
+    assert r['n'] == 36000 and r['bad'] == [], r
+
+def test_preflop_rules_from_the_book():
+    r = engine().run(RAND + '''function b(r){return r.g.best.join("/");}return {
+      openAKo:b(X.openG({h:["As","Kd"],pos:"UTG",st:100})),
+      openK7s:b(X.openG({h:["Ks","7s"],pos:"BTN",st:100})),
+      open65sShort:b(X.openG({h:["6s","5s"],pos:"CO",st:18})),
+      openQQshove:b(X.openG({h:["Qs","Qd"],pos:"MP",st:8})),
+      kjoVsRaise:b(X.faceRG({h:["Ks","Jd"],ip:true,bb:false,sb:false,d10:true,vi:1,vp:"MP",st:100,pct:3})),
+      kjsVsRaise:b(X.faceRG({h:["Ks","Js"],ip:true,bb:false,sb:false,d10:true,vi:1,vp:"MP",st:100,pct:3})),
+      sevensDeep:b(X.faceRG({h:["7s","7d"],ip:true,bb:false,sb:false,d10:true,vi:0,vp:"UTG",st:100,pct:3})),
+      sevensShallow:b(X.faceRG({h:["7s","7d"],ip:true,bb:false,sb:false,d10:false,vi:0,vp:"UTG",st:20,pct:15})),
+      acesVsRaise:b(X.faceRG({h:["As","Ad"],ip:true,bb:false,sb:false,d10:true,vi:1,vp:"MP",st:100,pct:3})),
+      qjVs3bet:b(X.vs3G({h:["Qs","Jd"],ip:true,d10:true,minr:false,pct:8})),
+      minReraise:b(X.vs3G({h:["Qs","Jd"],ip:false,d10:true,minr:true,pct:3})),
+      kqragFirstIn:b(X.openG({h:["Ks","5s"],pos:"BTN",st:100})),
+      limpersAKo:b(X.limpG({h:["As","Kd"],pos:"MP",limpers:2,st:100})),
+      limpers55:b(X.limpG({h:["5s","5d"],pos:"MP",limpers:2,st:100}))};''')
+    assert r['openAKo'] == 'r25' and r['openK7s'] == 'fold'
+    assert r['open65sShort'] == 'limp' and r['openQQshove'] == 'allin'
+    assert r['kjoVsRaise'] == 'fold' and r['kjsVsRaise'] == 'call'          # offsuit paints fold to a raise unless suited
+    assert r['sevensDeep'] == 'call' and r['sevensShallow'] == 'fold'       # the 10% rule
+    assert r['acesVsRaise'] == 'call'                                        # seldom reraise, even with aces
+    assert r['qjVs3bet'] == 'fold' and r['minReraise'] == 'call'
+    assert r['kqragFirstIn'] == 'fold' and r['limpersAKo'] == 'r35' and r['limpers55'] == 'limp'
+
+def test_postflop_rules_from_the_book():
+    r = engine().run(RAND + '''function b(r){return r.g.best.join("/");}return {
+      cbetAir:b(X.cbetG({h:["7s","6s"],b:["Kd","4c","2h"],ip:true,mu:false,opp:"tight",pot:7})),
+      cbetAirHigh:b(X.cbetG({h:["7s","6s"],b:["Kd","Qc","Jh"],ip:true,mu:false,opp:"tight",pot:7})),
+      cbetOop:b(X.cbetG({h:["7s","6s"],b:["Kd","4c","2h"],ip:false,mu:false,opp:"tight",pot:7})),
+      overpairPaired:b(X.cbetG({h:["Qs","Qd"],b:["Kd","Kc","4h"],ip:true,mu:false,opp:"tight",pot:7})),
+      overpairTurn:b(X.turnG({h:["Js","Jd"],b:["8d","6c","4h","8s"],ip:true,opp:"casual",pot:14})),
+      floatTurn:b(X.turnG({h:["Ts","Js"],b:["Ad","9c","2h","3d"],ip:true,opp:"casual",pot:14,float:true})),
+      tptkPotBet:b(X.faceG({h:["As","Kd"],b:["Kh","8c","3s","2d"],opp:"casual",pot:40,call:20,ip:true})),
+      tptkSmallBet:b(X.faceG({h:["As","Kd"],b:["Kh","8c","3s","2d"],opp:"casual",pot:26,call:6,ip:true})),
+      onePairRaised:b(X.faceG({h:["8s","8d"],b:["Jh","6c","4s"],opp:"casual",raised:true,pot:40,call:12,ip:true})),
+      riverBluff:b(X.riverG({h:["7s","6s"],b:["Kd","4c","2h","Js","9d"],ip:true,opp:"casual",sl:false,pot:26}))};''')
+    assert r['cbetAir'] == 'b50/b75' and r['cbetAirHigh'] == 'check' and r['cbetOop'] == 'check'
+    assert r['overpairPaired'] == 'check' and r['overpairTurn'] == 'check' and r['floatTurn'] == 'b50'
+    assert r['tptkPotBet'] == 'fold' and r['tptkSmallBet'] == 'call'
+    assert r['onePairRaised'] == 'fold' and r['riverBluff'] == 'check'
+
+def test_live_spots_are_read_from_the_table():
+    r = engine().run('''var out={};
+      __t.preSpot({hero:"AsKd",pos:"CO",opps:[{arch:"station",pos:"UTG"},{arch:"tag",pos:"BTN"},{arch:"nit",pos:"SB"},{arch:"limper",pos:"BB"}],actions:[{i:1,a:"call"}]});H.button=2;
+      out.limp=SB.spot().f.k;
+      __t.preSpot({hero:"AsKd",pos:"CO",opps:[{arch:"station",pos:"UTG"},{arch:"tag",pos:"BTN"},{arch:"nit",pos:"SB"},{arch:"limper",pos:"BB"}],actions:[{i:1,a:"fold"}]});H.button=2;H.s[1].folded=true;
+      out.open=SB.spot().f.k;out.openKey=SB._t.keyOf(["raise",5],SB.spot());
+      __t.preSpot({hero:"7s7d",pos:"BTN",opps:[{arch:"station",pos:"UTG"},{arch:"tag",pos:"CO"},{arch:"nit",pos:"SB"},{arch:"limper",pos:"BB"}],actions:[{i:1,a:"raise",to:3}]});H.button=0;
+      var f=SB.spot();out.face=f.f.k;out.faceIp=f.f.stay;out.faceBest=f.g.best.join("/");
+      __t.preSpot({hero:"7s7d",pos:"CO",opps:[{arch:"station",pos:"UTG"},{arch:"tag",pos:"BTN"},{arch:"nit",pos:"SB"},{arch:"limper",pos:"BB"}],actions:[{i:0,a:"raise",to:2.5},{i:2,a:"raise",to:5}]});H.button=2;
+      out.vs3=SB.spot().f.k;out.minr=SB.spot().f.minr;
+      __t.spot({hero:"AsKd",board:"Kh8c3s",opps:[{arch:"station"}],pot:20,toCall:10});out.bet=SB.spot().f.k;out.raiseKey=SB._t.keyOf(["raise",30],SB.spot());
+      __t.spot({hero:"AsKd",board:"Kh8c3s",opps:[{arch:"station"}],pot:20,toCall:0});out.flop=SB.spot().f.k;out.betKey=SB._t.keyOf(["raise",10],SB.spot());
+      return out;''')
+    assert r['limp'] == 'limp' and r['open'] == 'open' and r['openKey'] == 'r25', r
+    assert r['face'] == 'face' and r['faceIp'] is True and r['faceBest'] == 'call', r
+    assert r['vs3'] == 'vs3' and r['minr'] is True, r
+    assert r['bet'] == 'bet' and r['raiseKey'] == 'rz' and r['flop'] == 'flop' and r['betKey'] == 'b50', r
+
+def test_every_hero_decision_in_a_session_is_graded_and_counted():
+    r = engine().run('''seedRNG(31);__t.table({seats:6});T.players[0].hero=true;S.sb=null;var dec=0,hands=0;
+      for(var k=0;k<120;k++){T.players.forEach(function(p){if(p.stack<T.bb*20)p.stack=T.buy;});H=null;startHand();var g=0;
+        while(!H.done&&g<400){g++;if(H.toAct===0&&canAct(0)&&H.seats.indexOf(0)>=0&&legal(0)&&!__t.q.length){}
+          var f=__t.q.shift();if(f)f();else if(H.toAct===0&&canAct(0)){var L=legal(0),sp=SB.spot();if(sp){var k2=sp.g.best[0];
+              var d=k2==="fold"?(L.toCall>0?["fold"]:["check"]):k2==="check"||k2==="limp"||k2==="call"?(L.toCall>0?["call"]:["check"]):["raise",Math.max(L.minTo,Math.min(L.maxTo,Math.round(H.cur>0?H.cur*2.5:potTotal()*0.6)))];
+              heroDo(d);dec++;}else break;}else break;}
+        hands++;}
+      var st=S.sb||{};return {dec:dec,n:st.n,best:st.best,hands:hands};''')
+    assert r['dec'] > 50 and r['n'] == r['dec'], r

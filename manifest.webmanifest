@@ -1,7 +1,7 @@
 {
   "name": "Hold'em Table",
   "short_name": "Hold'em",
-  "description": "No-limit hold'em trainer with bots, tournaments, tools, and real-game companion.",
+  "description": "No-limit hold'em with bots and a small-ball trainer.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

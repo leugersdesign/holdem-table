@@ -24,7 +24,7 @@ def known_failure(reason):
 class Engine:
     def __init__(self):
         self._pw = sync_playwright().start()
-        self._browser = self._pw.chromium.launch()
+        self._browser = self._pw.chromium.launch(**({'executable_path': os.environ['PW_CHROME'], 'args': ['--no-sandbox']} if os.environ.get('PW_CHROME') else {}))
         self.page = self._browser.new_page()
         self.errors = []
         self.page.on('pageerror', lambda e: self.errors.append(str(e)))

@@ -40,28 +40,6 @@ def test_a_refresh_in_the_middle_of_a_hand_voids_the_hand_and_loses_no_chips():
     assert r['savedSum'] == r['before'], r                                   # a refresh restores everyone's hand-start stack: nothing lost, nothing created
     assert r['memoryUnchanged'] and r['savedAfterHand'], r                   # saving does not disturb the live hand, and between hands the current stacks are saved
 
-def test_the_idle_precompute_is_transparent_and_makes_the_grade_a_cache_hit():
-    r = engine().run('''S.settings.postGrade="typical";var n=0,o=evAnalyze;evAnalyze=function(){n++;return o.apply(this,arguments);};
-      try{__t.spot({hero:"AhKd",board:"Ks7d2c",opps:[{arch:"weekend"}],pot:20,seed:5});S.coach=blankCoach();
-        var cold=(function(){n=0;H.dec=[];recordDecision(["check"]);return n;})();
-        __t.spot({hero:"AhKd",board:"Ks7d2c",opps:[{arch:"weekend"}],pot:20,seed:5});prewarmNow();var warm0=n;H.dec=[];recordDecision(["check"]);var warm=n-warm0;var rec=H.dec[0];
-        __t.spot({hero:"AhKd",board:"Ks7d2c",opps:[{arch:"weekend"}],pot:20,seed:5});n=0;prewarm();H.id=H.id+1000;__t.drain();var stale=n;
-        return {cold:cold,warm:warm,stale:stale,graded:!!rec.model&&rec.tol>0&&!!rec.conf};}finally{evAnalyze=o;delete S.settings.postGrade;}''')
-    assert r['cold'] >= 2 and r['warm'] == 0, r                              # without it, grading runs the analysis twice; with it, nothing new
-    assert r['stale'] == 0 and r['graded'], r                                # a precompute for a hand that has moved on does nothing
-
-def test_the_session_summary_keeps_the_result_and_decision_quality_apart():
-    r = engine().run('''__t.preSpot({hero:"KhQd",pos:"BTN",opps:[{arch:"station",pos:"UTG"},{arch:"tag",pos:"SB"},{arch:"tag",pos:"BB"}],actions:[{i:1,a:"call"}]});S.coach=blankCoach();T.sess=null;
-      recordDecision(["fold"]);var s=T.sess;s.hands=20;s.bbNet=-12;var html=evLostHTML(s);return {n:s.modelN,raw:s.rawBB,html:html};''')
-    assert r['n'] == 1 and r['raw'] > 0
-    assert '-12.0 bb' in r['html'] and 'a good session can lose and a poor one can win' in r['html'] and 'not a real-world win rate' in r['html']
-
-def test_the_review_keeps_the_alternatives_and_the_typical_player_comparison():
-    r = engine().run('''__t.preSpot({hero:"KhQd",pos:"BTN",opps:[{arch:"station",pos:"UTG"},{arch:"tag",pos:"SB"},{arch:"tag",pos:"BB"}],actions:[{i:1,a:"call"}]});S.coach=blankCoach();
-      recordDecision(["call"]);var rec=H.dec[0];return {alts:rec.alts,base:rec.baseBest,html:coachLinesHTML(rec),json:JSON.stringify(rec).length};''')
-    assert len(r['alts']) >= 3 and r['base'] and 'Options (estimated EV' in r['html'] and 'Against a typical player' in r['html']
-    assert r['json'] < 4000                                                   # a stored decision stays small
-
 def test_long_sessions_stay_consistent_on_every_table_type():
     for cfg in ('{seats:9,bi:0,depth:100,spec:["station","nit","maniac","tag","weekend","lag","shark","whale"],rake:{pct:0.10,cap:6,drop:1,noFlopNoDrop:true}}',
                 '{seats:6,bi:1,depth:100,spec:["wild","thinker","shorty","limper","tag"]}', '{seats:2,bi:0,depth:60,spec:["maniac"]}', '{seats:9,bi:0,depth:25,spec:["maniac","station","lag","limper","whale","nit","tag","weekend"]}'):
