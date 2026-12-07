@@ -22,6 +22,9 @@ MUTS = [
  ('flowchart ignores the paired board', 'function(f){return f.pr?0:1;})],', 'function(f){return 1;})],', 'test_smallball'),
  ('the 10% rule removed', 'd10=c.d10,vi=c.vi', 'd10=true,vi=c.vi', 'test_smallball'),
  ('hero decisions are not graded', 'stopClock();try{SB.judge(d);}catch(e){}', 'stopClock();', 'test_smallball'),
+ ('value reraise vs casual players removed', 'if(prem&&cas){g.best=["3b3","3b4"];', 'if(false){g.best=["3b3","3b4"];', 'test_smallball'),
+ ('dry boards get a big flop bet again', 'function smallBest(g){g.best=["b33"];', 'function smallBest(g){g.best=["b50","b75"];', 'test_smallball'),
+ ('no bigger value vs stations on the turn', 'else if(X.c==="strong"&&cas){g.best=["b75"];', 'else if(X.c==="strong"&&cas){g.best=["check"];', 'test_smallball'),
  ('one pair raised is called down', 'else{g.best=["fold"];if(X.c==="strong")g.ok.call=', 'else{g.best=["call"];if(X.c==="strong")g.ok.call=', 'test_smallball'),
 ]
 bad = 0

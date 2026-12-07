@@ -1167,7 +1167,7 @@ svg text{font-family:var(--body);font-size:12px}
       <h1>Hold'em Table</h1><div class="muted sbtag">Small ball trainer</div>
     </header>
     <div class="panel glass prof" id="l-prof"></div>
-    <div class="seg ltabs" id="l-tabs"><button data-v="play">Play</button><button data-v="sb">Small ball</button><button data-v="settings">Settings</button></div>
+    <div class="seg ltabs" id="l-tabs"><button data-v="circuit">Circuit</button><button data-v="cash">Cash</button><button data-v="sb">Small ball</button><button data-v="settings">Settings</button></div>
     <div id="l-body"></div>
   </section>
 
@@ -2550,7 +2550,7 @@ function heroDo(d){if(!H||H.done||H.toAct!==0||!actLegal(0,d[0],d[1]))return;if(
   renderControls();}
 /* removed: auto-fold: when the action folds to you,; hand recorder and leak finder; daily puzzles; real game companion; training tab; call or fold guide; drills: hand reading, call or fold, limpe; TAG course for live low stakes: units 1 t; TAG course units 5 to 8; baseline vs exploitative play, evidence,; coaching: decision quality with tolerance; hand routine: the same steps at every dec; heads-up river solver: CFR+ on the real b; the river solver applied to the hand in p; heads-up flop and turn solver: CFR on the; the flop and turn solver applied to the h; solver grading: shared by the flop, turn,; deliberate deviations: the hero says befo; analysis panel: model recommendation, rea; real games: hand analyzer, people, live s; decision grading: accuracy like a chess e; after-hand coach; drills: facing a raise, betting the flop,; bankroll challenge; pass-and-play home game; themed card art for the lobby; five-card draw; draw options: jacks or better, coach, sta; draw strategy from a 1,000,000-hand simul; ranks to 100 and prestige; Pot-Limit Omaha: a straight play mode. No */
 function accOf(){return "";}
-function accessLv(){return "";}
+function accessLv(){return 99;}
 function analysisHTML(){return "";}
 function autoFold(){return "";}
 function cardTxtC(){return "";}
@@ -4553,11 +4553,11 @@ var STAKES=[
  {id:"ch6",hidden:true,n:"$50/$100",sb:50,bb:100,buy:10000,req:1,skill:["tough"],arch:["lag","lag","tag","tag","maniac"],seats:6,venue:"Bankroll challenge, $50/$100",look:{table:"onyx",atm:"penthouse"}},
  {id:"casino12",n:"Casino $1/$2",sb:1,bb:2,buy:300,req:1,skill:["beginner","regular","tough"],arch:["station","station","limper","limper","weekend","nit","maniac","lag"],seats:9,casino:true,venue:"Live casino poker room: big raises, lots of limpers",look:{table:"vegas",atm:"vegas"}},
  {id:"six",n:"Six-handed Home Game",sb:1,bb:2,buy:200,req:1,skill:HOME_SKILL,arch:["limper","station","whale","weekend","nit","tag","maniac"],seats:6,home:true,venue:"Six-handed in the garage: more hands, more action",look:{table:"walnut",atm:"library"}},
- {id:"micro",n:"$1/$2",sb:1,bb:2,buy:200,req:1,skill:"user",venue:"Neighborhood home game",look:{table:"classic",atm:"library"}},
- {id:"low",n:"$2/$5",sb:2,bb:5,buy:500,req:3,skill:["beginner","regular","regular"],venue:"Riverboat card room",look:{table:"vegas",atm:"rain"}},
- {id:"mid",n:"$5/$10",sb:5,bb:10,buy:1000,req:6,skill:["regular","regular","tough"],venue:"Downtown card room",look:{table:"burgundy",atm:"backroom"}},
- {id:"high",n:"$25/$50",sb:25,bb:50,buy:5000,req:10,skill:["regular","tough","tough"],venue:"Desert Palace high limit room",look:{table:"onyx",atm:"penthouse"}},
- {id:"nose",n:"$100/$200",sb:100,bb:200,buy:20000,req:16,skill:["tough"],venue:"The Fountain Room, high limit",look:{table:"royal",atm:"monte"}},
+ {id:"micro",n:"$1/$2",sb:1,bb:2,buy:200,req:1,skill:["beginner","beginner","regular"],arch:["station","limper","limper","weekend","whale","nit"],venue:"Neighborhood home game",look:{table:"classic",atm:"library"}},
+ {id:"low",n:"$2/$5",sb:2,bb:5,buy:500,req:3,arch:["station","limper","weekend","nit","tag","maniac"],skill:["beginner","regular","regular"],venue:"Riverboat card room",look:{table:"vegas",atm:"rain"}},
+ {id:"mid",n:"$5/$10",sb:5,bb:10,buy:1000,req:6,arch:["weekend","station","nit","tag","tag","lag"],skill:["regular","regular","tough"],venue:"Downtown card room",look:{table:"burgundy",atm:"backroom"}},
+ {id:"high",n:"$25/$50",sb:25,bb:50,buy:5000,req:10,arch:["tag","tag","lag","nit","thinker","whale"],skill:["regular","tough","tough"],venue:"Desert Palace high limit room",look:{table:"onyx",atm:"penthouse"}},
+ {id:"nose",n:"$100/$200",sb:100,bb:200,buy:20000,req:16,arch:["tag","lag","thinker","thinker","whale"],skill:["tough"],venue:"The Fountain Room, high limit",look:{table:"royal",atm:"monte"}},
  {id:"hs1",n:"Penthouse $200/$400",sb:200,bb:400,buy:40000,req:17,pass:"p1",cast:3,skill:["tough"],venue:"A private penthouse game above the Strip",look:{table:"onyx",atm:"penthouse"}},
  {id:"hs2",n:"Yacht $500/$1,000",sb:500,bb:1000,buy:100000,req:19,pass:"p2",cast:4,skill:["tough"],venue:"A superyacht anchored off the Riviera",look:{table:"royal",atm:"monte"}},
  {id:"hs3",n:"The Big Game $1,000/$2,000",sb:1000,bb:2000,buy:200000,req:21,pass:"p3",cast:5,skill:["tough"],venue:"The private game every high roller talks about",look:{table:"onyx",atm:"penthouse"}},
@@ -4732,6 +4732,7 @@ var SB=(function(){
   var LB={fold:"Fold",limp:"Limp",call:"Call",check:"Check",r25:"Raise 2.5x",r35:"Raise 3.5x+","3b3":"Re-raise to 3x","3b4":"Re-raise to 4x+",b33:"Bet 1/3 pot",b50:"Bet 1/2 pot",b75:"Bet 3/4 pot",b100:"Bet pot or more",rz:"Raise",allin:"All-in"};
   var POT100=["too big","Small ball almost never bets more than the pot. Same job, more risk."];
   function G(){return {best:[],ok:{},leak:{}};}
+  function smallBest(g){g.best=["b33"];g.ok.b50="Fine, but a third of the pot does the same job on a dry board.";g.ok.b75="Bigger than needed on a dry board.";g.leak.b100=POT100;}
   function betBest(g,why){g.best=["b50","b75"];g.ok.b33="A little under the 50 to 80% of the pot the book uses for flop bets.";g.leak.b100=POT100;if(why)g.leak.check=why;}
 
   /* ---------- preflop ---------- */
@@ -4767,9 +4768,10 @@ var SB=(function(){
     g.def=g.def||["too loose","This does not make money here."];
     return {d:"open",limpers:c.limpers,f:{k:"limp",cat:cc,late:late,bb:bb},g:g,why:L+" is a "+CN[cc]+", in the "+c.pos+" with "+c.limpers+" limper"+(c.limpers>1?"s":"")+" in.",rule:"Over limpers: raise big (about 4 bb plus 1 per limper) with strong hands, limp behind with hands that make straights, flushes and sets, and fold offsuit big cards out of position."};}
   function faceRG(c){
-    var h=c.h,v=hv(h),a=v.a,b=v.b,cc=cat(h),L=lbl(h),g=G(),ip=c.ip,bb=c.bb,sb=c.sb,stay=ip||bb,d10=c.d10,vi=c.vi;
+    var h=c.h,v=hv(h),a=v.a,b=v.b,cc=cat(h),L=lbl(h),g=G(),ip=c.ip,bb=c.bb,sb=c.sb,stay=ip||bb,d10=c.d10,vi=c.vi,cas=c.opp==="casual",prem=(cc==="bigpair"&&a>=12)||(cc==="akaq"&&b===13),aakk=cc==="bigpair"&&a>=13;
     var no3=["too big","Small ball seldom reraises before the flop. Call and make your decisions after the flop instead."];
-    if(cc==="bigpair"&&a>=13){if(sb){g.best=["3b3"];g.ok.call="Calling is OK, but from the small blind you play the whole hand out of position.";}else{g.best=["call"];g.ok["3b3"]="Fine sometimes. Negreanu seldom reraises, even with aces, so his calls stay scary.";g.ok["3b4"]=g.ok["3b3"];}g.leak.fold=["too tight","Never fold aces or kings here."];if(c.st<=20)g.ok.allin="This short, a shove is fine.";}
+    if(prem&&cas){g.best=["3b3","3b4"];g.ok.call="Calling is OK, but casual players call reraises with worse hands, so you leave value behind.";g.leak.fold=["too tight","Never fold this to one raise."];if(c.st<=20)g.ok.allin="This short, a shove is fine.";}
+    else if(aakk){if(sb){g.best=["3b3"];g.ok.call="Calling is OK, but from the small blind you play the whole hand out of position.";}else{g.best=["call"];g.ok["3b3"]="Fine sometimes. Negreanu seldom reraises, even with aces, so his calls stay scary.";g.ok["3b4"]=g.ok["3b3"];}g.leak.fold=["too tight","Never fold aces or kings here."];if(c.st<=20)g.ok.allin="This short, a shove is fine.";}
     else if(cc==="bigpair"||cc==="akaq"){var aq=cc==="akaq"&&b===12;
       if(aq&&vi===0){g.best=["fold"];g.ok.call="Calling is OK, but AQ is often dominated by an early raiser.";}
       else if(stay){g.best=["call"];if(!aq)g.ok["3b3"]="A reraise is OK vs a late raiser, but you do not need to reraise these.";g.leak.fold=["too tight",L+" is too good to fold to one raise."];}
@@ -4786,8 +4788,8 @@ var SB=(function(){
     if(!g.ok.allin)g.leak.allin=["too big","Shoving turns a small pot into your whole stack."];
     g.def=cc==="paints"?["too loose",L+" is an offsuit ace-or-paint hand. It makes top pair, not straights or flushes, and does badly against a raise. Fold unless suited."]:["too loose",L+" does not make money calling this raise."];
     if(g.best.indexOf("fold")<0&&!g.ok.fold&&!g.leak.fold)g.leak.fold=["too tight","This hand is good enough to continue."];
-    var kind=cc==="bigpair"&&a>=13?0:(cc==="bigpair"||(cc==="akaq"&&b===13))?1:cc==="akaq"?2:["midpair","smallpair","connector"].indexOf(cc)>=0?3:cc==="paintsS"?4:cc==="acerag"?5:6;
-    return {d:"face",f:{k:"face",kind:kind,sb:sb,stay:stay,vi:vi,d10:d10,bb:bb},g:g,why:L+" is a "+CN[cc]+", "+(ip?"in position":"out of position")+" vs a "+c.vp+" raise. Calling costs "+c.pct+"% of your stack.",rule:"Call raises in position instead of reraising. Suited connectors and pairs only if the call is under 10% of your stack. Fold offsuit ace-or-paint hands like KJ and QT to a raise."};}
+    var kind=prem?0:cc==="bigpair"?1:cc==="akaq"?2:["midpair","smallpair","connector"].indexOf(cc)>=0?3:cc==="paintsS"?4:cc==="acerag"?5:6;
+    return {d:"face",f:{k:"face",kind:kind,sb:sb,stay:stay,vi:vi,d10:d10,bb:bb,cas:cas,aakk:aakk},g:g,why:L+" is a "+CN[cc]+", "+(ip?"in position":"out of position")+" vs a "+(cas?"casual":"tight")+" "+c.vp+" raise. Calling costs "+c.pct+"% of your stack.",rule:"Reraise QQ+ and AK for value against casual players, who call with worse. Otherwise call raises in position instead of reraising. Suited connectors and pairs only if the call is under 10% of your stack. Fold offsuit ace-or-paint hands like KJ and QT to a raise."};}
   function vs3G(c){
     var h=c.h,v=hv(h),cc=cat(h),L=lbl(h),g=G(),aakk=cc==="bigpair"&&v.a>=13,bust=["midpair","smallpair","connector"].indexOf(cc)>=0,ok2=bust&&c.ip&&c.d10;
     if(aakk){g.best=["3b3","allin"];g.ok.call="Calling to trap is OK.";g.leak.fold=["too tight","Never fold aces or kings."];}
@@ -4808,22 +4810,25 @@ var SB=(function(){
     var tb=["too big","A bet here mostly gets called by better hands. Keep the pot small with a marginal hand."];
     if(X.c==="monster"){if(w)betBest(g,["too passive","Lots of turn cards can kill your action on this board. Build the pot now."]);else{g.best=["check"];g.ok={b50:"Betting is fine too.",b75:"Betting is fine too.",b33:"Betting is fine too."};g.leak.b100=POT100;}}
     else if(X.c==="strong"){if(pr){g.best=["check"];g.ok={b33:"A small bet is OK, but on a paired board they either have you crushed or almost nothing.",b50:"A bet is OK, but on a paired board they either have you crushed or almost nothing."};g.def=tb;}
-      else{betBest(g,w?["too passive","This hand needs protection. Checking gives draws a free card."]:null);if(!w)g.ok.check="Checking a dry board to let them catch up is OK sometimes.";}}
+      else if(w)betBest(g,["too passive","This hand needs protection. Checking gives draws a free card."]);else{smallBest(g);g.ok.check="Checking a dry board to let them catch up is OK sometimes.";}}
     else if(X.c==="tpw"||X.c==="weak"){g.best=["check"];if(hu&&!w&&ip){g.ok.b50="A bet in position is OK, but this hand wants a small pot.";g.ok.b33=g.ok.b50;}g.def=tb;}
     else if(X.c==="draw"){if(X.big){betBest(g);g.ok.check="Checking a monster draw is OK, but betting gives you two ways to win.";}else{g.best=["check"];if(hu){g.ok.b50=g.ok.b75=g.ok.b33="With deep stacks a semi-bluff is OK, as long as you can call a raise.";}g.leak.b100=POT100;}g.def=["too big","A big bet risks getting raised off your draw."];}
-    else{if(hu&&ip&&hc<2){betBest(g);g.ok.check=opp==="casual"?"Checking is OK vs a casual player who calls too much.":"Giving up is OK, but in position this is a pot to take.";}
+    else{if(hu&&ip&&hc<2){if(w)betBest(g);else smallBest(g);g.ok.check=opp==="casual"?"Checking is OK vs a casual player who calls too much.":"Giving up is OK, but in position this is a pot to take.";}
       else{g.best=["check"];g.def=["too loose",!ip?"Out of position with nothing, play it meek. Check.":mu?"Several players rarely all miss. Do not bluff multiway.":"Two or more cards above an 8 hit a lot of calling hands. Do not bluff this flop."];}}
     g.leak.b100=g.leak.b100||POT100;g.def=g.def||["too big","Too much money for this hand."];
-    return {d:"flop",f:{k:"flop",c:X.c,big:X.big,w:w,pr:pr,ip:ip,hu:hu,hc:hc},g:g,X:X,why:"You have "+X.n+" on a "+(pr?"paired":w?"wet":"dry")+" board, "+(ip?"in position":"out of position")+", "+(mu?"multiway":"heads up")+" vs a "+opp+" player.",rule:"When you bet the flop, bet 50 to 80% of the pot, the same size bluffing or strong. Bet in position when they likely missed. Check marginal hands, plain draws, and paired boards."};}
+    return {d:"flop",f:{k:"flop",c:X.c,big:X.big,w:w,pr:pr,ip:ip,hu:hu,hc:hc},g:g,X:X,why:"You have "+X.n+" on a "+(pr?"paired":w?"wet":"dry")+" board, "+(ip?"in position":"out of position")+", "+(mu?"multiway":"heads up")+" vs a "+opp+" player.",rule:"Bet about a third of the pot on dry boards and half to three quarters on wet ones, the same size bluffing or strong. Bet in position when they likely missed. Check marginal hands, plain draws, and paired boards."};}
   function turnG(c){
     var h=c.h,b=c.b,ip=c.ip,opp=c.opp,fl=!!(c.float&&ip),X=strength(h,b),g=G();
-    if(X.c==="monster"){g.best=["b50","b75"];g.ok.b33="Fine, but you can charge more with a big hand.";g.leak.check=["too passive","This is the hand to build a pot with."];g.leak.b100=["too big","A pot-size bet is the most small ball bets for value. Smaller keeps them in."];}
+    var cas=opp==="casual";
+    if(X.c==="monster"&&cas){g.best=["b75","b100"];g.ok.b50="Fine, but a casual player will call a bigger bet.";g.leak.check=["too passive","This is the hand to build a pot with."];g.leak.b33=["too passive","Too small. Casual players call big bets with worse."];}
+    else if(X.c==="monster"){g.best=["b50","b75"];g.ok.b33="Fine, but you can charge more with a big hand.";g.leak.check=["too passive","This is the hand to build a pot with."];g.leak.b100=["too big","A pot-size bet is the most small ball bets for value. Smaller keeps them in."];}
+    else if(X.c==="strong"&&cas){g.best=["b75"];g.ok.b50="OK, but casual players pay off bigger bets.";g.ok.check="Checking is the old small-ball line. Against a calling station it leaves value behind.";g.leak.b33=["too passive","Too small. A station will call three quarters of the pot with worse."];g.def=["too big","A pot-size bet with one pair builds a pot you do not want to lose."];}
     else if(X.c==="strong"){g.best=["check"];g.ok.b50=g.ok.b75="A 60 to 70% bet is OK vs an unknown, but checking is the safer small-ball line with one pair.";g.def=["too big","One pair, even an overpair, is rarely worth a big pot. Do not bet so much you cannot handle a raise."];}
     else if(X.c==="tpw"||X.c==="weak"){g.best=["check"];g.def=["too big","One pair wants a small pot. Check and take a cheap showdown."];}
     else if(X.c==="draw"){g.best=["check"];if(ip)g.ok.b50="A semi-bluff in position is OK, but a free card is fine too.";g.def=["too loose",ip?"In position you can take a free card. Do not bet yourself off the draw.":"Out of position, betting a draw into a caller builds a pot you may get raised out of."];}
     else if(fl){g.best=["b50"];g.ok={check:"Giving up is OK, but this is the spot the float was for.",b75:"A bit bigger than needed. Half the pot does the job.",b33:"A bit small. About half the pot works best."};g.leak.b100=["too big","Keep the steal small. Half the pot is enough."];}
     else{g.best=["check"];if(opp==="tight"&&ip)g.ok.b50="A second barrel can push a tight player off, but it is risky.";g.def=["too loose","With nothing on the turn, a bet rarely gets a caller to fold. Give up cheap."];}
-    return {d:"turn",f:{k:"turn",c:X.c,float:fl},g:g,X:X,why:"You have "+X.n+" on the turn vs a "+opp+" player."+(fl?" You called their flop bet in position and now they checked.":""),rule:"Big pots for big hands. With one pair, even an overpair, checking the turn is often the safe play. In position after a float, a half-pot bet takes a lot of pots."};}
+    return {d:"turn",f:{k:"turn",c:X.c,float:fl,opp:opp},g:g,X:X,why:"You have "+X.n+" on the turn vs a "+opp+" player."+(fl?" You called their flop bet in position and now they checked.":""),rule:"Big pots for big hands. Against casual players, bet three quarters of the pot or more for value, even with a strong pair, because they call with worse. Against tight players, checking one pair on the turn is the safe play. In position after a float, a half-pot bet takes a lot of pots."};}
   function faceG(c){
     var h=c.h,b=c.b,opp=c.opp,raised=c.raised,X=strength(h,b),call=c.call,pre=Math.max(0.01,c.pot-call),fr=Math.round(100*call/pre)/100,need=Math.round(100*call/(c.pot+call)),g=G();
     var fls=fr>=1?"pot-size":Math.round(fr*100)+"% pot",unseen=b.length===3?47:46,extra="",dok=false;
@@ -4838,11 +4843,12 @@ var SB=(function(){
     return {d:"bet",f:{k:"bet",c:X.c,fr:fr,dok:dok,raised:!!raised},g:g,X:X,why:"You have "+X.n+" facing a "+(raised?"raise":fls+" bet")+" from a "+opp+" player."+extra,rule:raised?"Raised after the flop with a medium hand? Lean toward folding and lose the minimum.":"People bluff far less than you think. Fold medium hands to big bets, call bets that are not too big, and price draws with pot odds plus what you can win later."};}
   function riverG(c){
     var h=c.h,b=c.b,opp=c.opp,sl=c.sl,X=strength(h,b),g=G(),mar=["strong","tpw","weak"].indexOf(X.c)>=0,yes=X.c==="strong"&&opp==="casual";
-    if(X.c==="monster"){if(sl){g.best=["b75"];g.ok={b50:"Fine, but they look strong enough to pay more.",b100:"A pot bet is the most small ball bets. OK here.",b33:"A bit small vs a hand that will call."};}else{g.best=["b33","b50"];g.ok.b75="A bit big vs a weak-looking hand.";g.leak.b100=["too big","A big bet scares off the weak hands that would call a small one."];}g.leak.check=["too passive","You have a big hand. Bet so they can pay you."];}
-    else if(mar&&yes){g.best=["b33","b50"];g.ok.check="Checking is OK, but casual players call with worse.";g.def=["too big","Keep river value bets small with one pair."];}
+    if(X.c==="monster"&&opp==="casual"){g.best=["b75","b100"];g.ok.b50="Fine, but a casual player will call more.";g.leak.check=["too passive","You have a big hand. Bet so they can pay you."];g.leak.b33=["too passive","Too small. Casual players call big river bets with worse."];}
+    else if(X.c==="monster"){if(sl){g.best=["b75"];g.ok={b50:"Fine, but they look strong enough to pay more.",b100:"A pot bet is the most small ball bets. OK here.",b33:"A bit small vs a hand that will call."};}else{g.best=["b33","b50"];g.ok.b75="A bit big vs a weak-looking hand.";g.leak.b100=["too big","A big bet scares off the weak hands that would call a small one."];}g.leak.check=["too passive","You have a big hand. Bet so they can pay you."];}
+    else if(mar&&yes){g.best=["b50","b75"];g.ok.b33="A bit small. Casual players call bigger bets with worse.";g.ok.check="Checking is OK, but casual players call with worse.";g.def=["too big","A pot-size bet with one pair only gets called by better."];}
     else if(mar){g.best=["check"];if(X.c==="strong")g.ok.b33="A small value bet is OK, but this player rarely calls with worse.";g.def=["too big","A bet here only gets called by better hands."];}
     else{g.best=["check"];g.def=["too loose","River bluffs should be rare. Small ball wins big pots with the best hand."];}
-    return {d:"river",f:{k:"river",c:X.c,opp:opp,sl:!!sl},g:g,X:X,why:"You have "+X.n+" on the river vs a "+opp+" player who "+(sl?"has shown strength":"has not shown much strength")+".",rule:"On the river, bet small for value with one pair only vs players who call with worse. Never bet more than the pot. Bluffs should be rare."};}
+    return {d:"river",f:{k:"river",c:X.c,opp:opp,sl:!!sl},g:g,X:X,why:"You have "+X.n+" on the river vs a "+opp+" player who "+(sl?"has shown strength":"has not shown much strength")+".",rule:"On the river, bet big for value against casual players, who call with worse: three quarters to pot with a big hand, half to three quarters with a strong pair. Against tight players, bet small or check. Bluffs should be rare."};}
 
   /* ---------- flowchart ---------- */
   function Q(q,o,pick,n){return {q:q,o:o,pick:pick,n:n};}
@@ -4870,8 +4876,8 @@ var SB=(function(){
     ["Trash",Q("Are you in the big blind?",[["Yes",Z("Check",["check"])],["No",Z("Fold",["fold"])]],function(f){return f.bb?0:1;})]
    ],function(f){return {bigpair:0,akaq:0,midpair:1,smallpair:1,connector:1,acerag:1,kqrag:1,paintsS:2,paints:3,trash:4}[f.cat];})],
    ["One raise",Q("What kind of hand?",[
-    ["AA or KK",Q("Are you in the small blind?",[["Yes",Z("Re-raise to 3x",["3b3"])],["No",Z("Call",["call"])]],function(f){return f.sb?0:1;})],
-    ["QQ, JJ or AK",Z("Call",["call"])],
+    ["AA, KK, QQ or AK",Q("Is the raiser a casual player?",[["Yes",Z("Re-raise to 3x or 4x for value",["3b3","3b4"])],["No",Q("AA or KK?",[["Yes",Q("Are you in the small blind?",[["Yes",Z("Re-raise to 3x",["3b3"])],["No",Z("Call",["call"])]],function(f){return f.sb?0:1;})],["No",Z("Call",["call"])]],function(f){return f.aakk?0:1;})]],function(f){return f.cas?0:1;},"Casual means a player who calls too much: stations, limpers, whales, weekend players, maniacs.")],
+    ["JJ",Z("Call",["call"])],
     ["AQ",Q("Did the raise come from early position?",[["Yes",Z("Fold",["fold"])],["No",Q("In position or in the big blind?",[["Yes",Z("Call",["call"])],["No",Z("Fold",["fold"])]],function(f){return f.stay?0:1;})]],function(f){return f.vi===0?0:1;})],
     ["Pair TT or lower, or suited connector",Q("Does calling cost 10% of your stack or less?",[["Yes",Q("In position or in the big blind?",[["Yes",Z("Call",["call"])],["No",Z("Fold",["fold"])]],function(f){return f.stay?0:1;})],["No",Z("Fold",["fold"])]],function(f){return f.d10?0:1;})],
     ["Suited ace or paint (AJs, KQs, QTs)",Q("10% or less to call, and in position or in the big blind?",[["Yes",Z("Call",["call"])],["No",Z("Fold",["fold"])]],function(f){return f.d10&&f.stay?0:1;})],
@@ -4882,17 +4888,18 @@ var SB=(function(){
   ],function(f){return {open:0,limp:1,face:2,vs3:3,cold:4}[f.k];}),
   flop:Q("On the flop, first to act or checked to you. What do you have?",[
    ["Two pair or better",Q("Is the board wet?",[["Yes",Z("Bet 1/2 to 3/4 pot",["b50","b75"])],["No",Z("Check and let them catch up",["check"])]],function(f){return f.w?0:1;},"Wet means two cards of one suit, or three cards within 5 ranks.")],
-   ["Overpair or top pair, good kicker",Q("Is the board paired?",[["Yes",Z("Check",["check"])],["No",Z("Bet 1/2 to 3/4 pot",["b50","b75"])]],function(f){return f.pr?0:1;})],
+   ["Overpair or top pair, good kicker",Q("Is the board paired?",[["Yes",Z("Check",["check"])],["No",Q("Is the board wet?",[["Yes",Z("Bet 1/2 to 3/4 pot",["b50","b75"])],["No",Z("Bet 1/3 pot",["b33"])]],function(f){return f.w?0:1;},"Wet means two cards of one suit, or three cards within 5 ranks.")]],function(f){return f.pr?0:1;})],
    ["Weak top pair or a lower pair",Z("Check",["check"])],
    ["A draw",Q("Flush draw plus straight draw (15 outs)?",[["Yes",Z("Bet 1/2 to 3/4 pot",["b50","b75"])],["No",Z("Check",["check"])]],function(f){return f.big?0:1;})],
-   ["Nothing",Q("Are you in position?",[["Yes",Q("Heads up?",[["Yes",Q("Two or more cards above an 8?",[["Yes",Z("Check",["check"])],["No",Z("Bet 1/2 to 3/4 pot",["b50","b75"])]],function(f){return f.hc>=2?0:1;})],["No",Z("Check",["check"])]],function(f){return f.hu?0:1;})],["No",Z("Check",["check"])]],function(f){return f.ip?0:1;})]
+   ["Nothing",Q("Are you in position?",[["Yes",Q("Heads up?",[["Yes",Q("Two or more cards above an 8?",[["Yes",Z("Check",["check"])],["No",Q("Is the board wet?",[["Yes",Z("Bet 1/2 to 3/4 pot",["b50","b75"])],["No",Z("Bet 1/3 pot",["b33"])]],function(f){return f.w?0:1;},"Wet means two cards of one suit, or three cards within 5 ranks.")]],function(f){return f.hc>=2?0:1;})],["No",Z("Check",["check"])]],function(f){return f.hu?0:1;})],["No",Z("Check",["check"])]],function(f){return f.ip?0:1;})]
   ],function(f){return CI[f.c];}),
   turn:Q("On the turn, first to act or checked to you. What do you have?",[
-   ["Two pair or better",Z("Bet 1/2 to 3/4 pot",["b50","b75"])],
-   ["One pair, even an overpair",Z("Check",["check"])],
+   ["Two pair or better",Q("Is your opponent a casual player?",[["Yes",Z("Bet 3/4 pot to pot",["b75","b100"])],["No",Z("Bet 1/2 to 3/4 pot",["b50","b75"])]],function(f){return f.opp==="casual"?0:1;})],
+   ["Overpair or top pair, good kicker",Q("Is your opponent a casual player?",[["Yes",Z("Bet 3/4 pot for value",["b75"])],["No",Z("Check",["check"])]],function(f){return f.opp==="casual"?0:1;},"Casual players call too much, so a strong pair gets paid. Tight players only call with better.")],
+   ["Weak top pair or a lower pair",Z("Check",["check"])],
    ["A draw",Z("Check for a free card",["check"])],
    ["Nothing",Q("Did you call their flop bet in position, and they checked the turn?",[["Yes",Z("Bet 1/2 pot",["b50"])],["No",Z("Check and give up",["check"])]],function(f){return f.float?0:1;})]
-  ],function(f){return CT[f.c];}),
+  ],function(f){return CI[f.c];}),
   bet:Q("They bet into you. Did they raise your bet?",[
    ["No, they bet",Q("What do you have?",[
     ["Two pair or better",Z("Raise",["rz"])],
@@ -4907,8 +4914,8 @@ var SB=(function(){
     ["Nothing",Z("Fold",["fold"])]],function(f){return CT[f.c];})]
   ],function(f){return f.raised?1:0;}),
   river:Q("River, first to act or checked to you. What do you have?",[
-   ["Two pair or better",Q("Do they look strong?",[["Yes",Z("Bet 3/4 pot, never over the pot",["b75"])],["No",Z("Bet 1/3 to 1/2 pot so they can call",["b33","b50"])]],function(f){return f.sl?0:1;},"Strong means they called your turn bet or bet a later street themselves.")],
-   ["One pair",Q("Will they call with worse?",[["Yes, often",Q("Could they check-raise you?",[["Yes",Z("Check",["check"])],["No",Z("Bet 1/3 to 1/2 pot",["b33","b50"])]],function(f){return f.opp==="casual"?1:0;})],["Rarely",Z("Check",["check"])]],function(f){return f.c==="strong"&&f.opp==="casual"?0:1;},"Yes only with a strong pair vs a casual player. Weak pairs and tight players: rarely.")],
+   ["Two pair or better",Q("Is your opponent a casual player?",[["Yes",Z("Bet 3/4 pot to pot or more",["b75","b100"])],["No",Q("Do they look strong?",[["Yes",Z("Bet 3/4 pot, never over the pot",["b75"])],["No",Z("Bet 1/3 to 1/2 pot so they can call",["b33","b50"])]],function(f){return f.sl?0:1;},"Strong means they called your turn bet or bet a later street themselves.")]],function(f){return f.opp==="casual"?0:1;})],
+   ["One pair",Q("A strong pair (overpair or top pair, good kicker) against a casual player?",[["Yes",Z("Bet 1/2 to 3/4 pot for value",["b50","b75"])],["No",Z("Check",["check"])]],function(f){return f.c==="strong"&&f.opp==="casual"?0:1;},"Weak pairs and tight players: worse hands rarely call, so check.")],
    ["Nothing",Z("Check. River bluffs should be rare.",["check"])]
   ],function(f){return f.c==="monster"?0:["strong","tpw","weak"].indexOf(f.c)>=0?1:2;})};
   var TAB={open:"pre",face:"pre",flop:"flop",turn:"turn",bet:"bet",river:"river"},TN={pre:"Preflop",flop:"Flop",turn:"Turn",bet:"Facing a bet",river:"River"};
@@ -4934,7 +4941,7 @@ var SB=(function(){
         return wrap(vs3G({h:h,ip:ipVs([r3]),d10:L.toCall<=0.1*stack,minr:H.cur<=2*myTo,pct:Math.round(100*L.toCall/stack)}),base,"pre");}
       if(raises>=2)return wrap(coldG({h:h}),base,"pre");
       if(raises===1){var rI=H.preAgg,rp=seat(H.pos[rI]||"MP"),vi=rp==="UTG"?0:rp==="MP"?1:2;
-        return wrap(faceRG({h:h,ip:pos!=="SB"&&pos!=="BB"&&ipVs([rI]),bb:pos==="BB",sb:pos==="SB",d10:L.toCall<=0.1*stack,vi:vi,vp:H.pos[rI]||"",st:st,pct:Math.round(100*L.toCall/stack)}),base,"pre");}
+        return wrap(faceRG({h:h,opp:oppType(rI),ip:pos!=="SB"&&pos!=="BB"&&ipVs([rI]),bb:pos==="BB",sb:pos==="SB",d10:L.toCall<=0.1*stack,vi:vi,vp:H.pos[rI]||"",st:st,pct:Math.round(100*L.toCall/stack)}),base,"pre");}
       if(limpers>0||(pos==="BB"&&L.toCall===0))return wrap(limpG({h:h,pos:pos,limpers:Math.max(1,limpers),st:st}),base,"pre");
       return wrap(openG({h:h,pos:pos,st:st}),base,"pre");}
     var pot=potTotal()/bb,ip=ipVs(opps),mu=opps.length>=2,c={h:h,b:b,ip:ip,mu:mu,opp:opp,pot:pot};
@@ -5002,20 +5009,20 @@ var SB=(function(){
   var PLAYBOOK=[["Raise about 2.5x, every time.","Use the same size whatever you hold. Raise bigger, 4 to 5x, only to push a tough player out of his big blind."],
     ["Play hands that make straights and flushes.","Suited connectors, even with a gap or two, and pairs that can flop a set. These win big pots against top pair, and they are easy to fold when they miss."],
     ["Offsuit big cards are trap hands.","AJ, KQ, KJ, QJ, KT and the like make top pair and lose big pots. Raise them first in. Fold them to a raise unless they are suited."],
-    ["Seldom reraise before the flop.","Call raises in position, even with big pairs, and make your choices after the flop. Never reraise with small or middle pairs."],
+    ["Reraise for value, flat the rest.","Reraise QQ+ and AK against casual players, who call with worse. Otherwise call raises in position and make your choices after the flop. Never reraise with small or middle pairs."],
     ["The 10% rule.","Do not put more than about 10% of your stack in before the flop chasing a set or a straight."],
     ["Short stack, short game.","When a 2.5x raise is a big piece of your stack, limp more. Under about 10 big blinds, wait for a hand and play for all your chips."],
-    ["Flop bets: 50 to 80% of the pot.","Use the same size bluffing or strong. In position, bet when they likely missed. Be careful on flops with two cards above an 8."],
+    ["Flop bets: small on dry boards, bigger on wet ones.","About a third of the pot on dry boards, half to three quarters on wet ones. Use the same size bluffing or strong. In position, bet when they likely missed. Be careful on flops with two cards above an 8."],
     ["Check more than you think.","Check plain draws so you do not get raised off them, marginal hands on scary boards, paired boards like K-K-4 or A-6-6, and sometimes a monster on a safe board."],
-    ["One pair is rarely worth going broke.","Even aces. On the turn, checking an overpair is often the safe play."],
-    ["People bluff far less than you think.","When raised after the flop with a medium hand, lean toward folding. On the river, bet small for value and never more than the pot."]];
-  function playbookHTML(){return "<ol class='sbpb'>"+PLAYBOOK.map(function(x){return "<li><b>"+x[0]+"</b>"+x[1]+"</li>";}).join("")+"</ol><p class='muted' style='font-size:.82rem'>A plain-language summary of the small-ball chapter in Daniel Negreanu's Power Hold'em Strategy, not its text. Seat-by-seat opening ranges and the casual or tight player read are additions, since the book gives no seat chart.</p>";}
+    ["Size your value to the player.","Against casual players, bet three quarters of the pot or more on the turn and river with big hands and strong pairs. They call with worse. Against tight players, one pair is rarely worth a big pot."],
+    ["People bluff far less than you think.","When raised after the flop with a medium hand, lean toward folding."]];
+  function playbookHTML(){return "<ol class='sbpb'>"+PLAYBOOK.map(function(x){return "<li><b>"+x[0]+"</b>"+x[1]+"</li>";}).join("")+"</ol><p class='muted' style='font-size:.82rem'>A plain-language summary of the small-ball chapter in Daniel Negreanu's Power Hold'em Strategy, not its text. Updated for modern play in three places: value reraises with QQ+ and AK against casual players, a third-pot flop bet on dry boards, and bigger turn and river value bets against casual players. Seat-by-seat opening ranges and the casual or tight player read are also additions, since the book gives no seat chart.</p>";}
   return {spot:spot,judge:judge,handDone:handDone,chipHTML:chipHTML,endHTML:endHTML,detailHTML:detailHTML,open:open,statsHTML:statsHTML,playbookHTML:playbookHTML,chartHTML:chartHTML,wireChart:wireChart,setChart:setChart,auto:auto,FC:FC,LB:LB,
     _t:{cat:cat,strength:strength,openG:openG,limpG:limpG,faceRG:faceRG,vs3G:vs3G,coldG:coldG,cbetG:cbetG,turnG:turnG,faceG:faceG,riverG:riverG,keyOf:keyOf,sc:sc}};
 })();
 
 /* ===== lobby ===== */
-var LTAB="play";
+var LTAB="cash";
 function dots(skill){var a=Array.isArray(skill)?skill:skill==="mixed"?SKILLS:[skill];var seen={};return a.filter(function(s){if(seen[s])return false;seen[s]=1;return true;}).map(function(s){return "<span class='dot "+s+"'></span> "+SKILL_LABEL[s];}).join(" &nbsp;");}
 function lockReason(req,buy){var lv=accessLv();if(lv<req)return "Reach rep level "+req;if(S.bankroll<buy)return "Need a "+money(buy)+" bankroll";return "";}
 function renderProfile(){
@@ -5181,25 +5188,32 @@ function seg(id,key){
 function renderLobby(){
   var st0=S.settings;if(st0.venueLooks===undefined)st0.venueLooks=true;if(st0.hud===undefined)st0.hud=true;if(st0.tilt3d===undefined)st0.tilt3d=false;
   st0.autoFold=false;st0.potMeter=false;st0.gradeLive=false;st0.coach=false;st0.readPrompt=false;st0.routineDrill=false;st0.liveHelp=false;st0.clock=0;st0.oppInfo=st0.oppInfo||"revealed";
-  if(!LTAB||["play","sb","settings"].indexOf(LTAB)<0)LTAB="play";
-  $("l-prof").innerHTML="<div class='profrow'><button class='profav' id='l-av' aria-label='Edit your avatar'>"+avatarSVG(heroAv())+"</button><div style='flex:1;min-width:0'><div class='bank'>"+money(S.bankroll)+"</div><div class='muted' style='font-size:.85rem'>Bankroll"+(S.cash?" (+"+money(S.cash.players[0].stack)+" on the table)":"")+"</div></div></div>";
+  if(!LTAB||["circuit","cash","sb","settings"].indexOf(LTAB)<0)LTAB="cash";
+  $("l-prof").innerHTML="<div class='profrow'><button class='profav' id='l-av' aria-label='Edit your avatar'>"+avatarSVG(heroAv())+"</button><div style='flex:1;min-width:0'><div class='bank'>"+money(S.bankroll)+"</div><div class='muted' style='font-size:.85rem'>Bankroll"+(S.cash?" (+"+money(S.cash.players[0].stack)+" on a cash table)":"")+(S.tour?" \u00b7 tournament in progress":"")+"</div></div></div>";
   setTimeout(function(){if($("l-av"))$("l-av").onclick=openAvatar;},0);
   $("l-tabs").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===LTAB?"true":"false");b.onclick=function(){LTAB=b.dataset.v;renderLobby();window.scrollTo({top:0});};});
-  if(LTAB==="sb")renderSbTab();else if(LTAB==="settings")renderSettingsLite();else renderPlay();
+  if(LTAB==="sb")renderSbTab();else if(LTAB==="settings")renderSettingsLite();else if(LTAB==="circuit")renderCircuit();else renderPlay();
   try{PX.sweep&&PX.sweep();}catch(e){}
 }
-var PLAY_IDS=["home","casino12","six"];
+var LIVE_IDS=["home","casino12","six"];
+var ARCH_WORD={station:"calling stations",limper:"limpers",whale:"whales",weekend:"weekend players",nit:"nits",tag:"solid regulars",lag:"loose-aggressive regulars",maniac:"maniacs",thinker:"thinking players",shark:"sharks",wild:"wild cards",shorty:"short stacks"};
+function lineup(st){if(st.cast)return st.cast+" members of the High Rollers' Club plus tough regulars";if(!st.arch)return "";var seen={},out=[];st.arch.forEach(function(k){if(!seen[k]){seen[k]=1;out.push(ARCH_WORD[k]||k);}});return out.join(", ");}
 function renderPlay(){
-  var h="<p class='muted lead'>Real tables, real bots. Every decision you make is graded against small ball, with the flowchart one tap away.</p>";
-  PLAY_IDS.forEach(function(id){var st=STK(id),here=S.cash&&S.cash.stake===id,other=S.cash&&!here,btn;
+  var broke=S.bankroll+(S.cash?S.cash.players[0].stack:0)<200&&!S.tour;
+  var h="<p class='muted lead'>Cash games from a neighborhood $1/$2 to the private high-stakes rooms. The players get tougher as the stakes go up. Every decision is graded against small ball.</p>"+(broke?"<div class='panel glass'><p>You're broke. <button class='btn brass pill' id='l-reload'>Reload $1,000</button></p></div>":"");
+  var list=LIVE_IDS.map(STK).concat(STAKES.filter(function(st){return !st.hidden&&LIVE_IDS.indexOf(st.id)<0;}).sort(function(a,b){return a.bb-b.bb;}));
+  list.forEach(function(st){var id=st.id,here=S.cash&&S.cash.stake===id,other=S.cash&&!here,pl=st.pass?passLock(st):"",btn;
     if(here)btn="<button class='btn brass' data-res='"+id+"'>Resume, "+money(S.cash.players[0].stack)+" in chips</button>";
     else if(other)btn="<div class='lock'>You're seated at "+STK(S.cash.stake).n+"</div>";
+    else if(pl)btn="<div class='lock'>"+pl+"</div>";
+    else if(S.bankroll<st.buy)btn="<div class='lock'>Need a "+money(st.buy)+" bankroll</div>";
     else btn="<button class='btn primary' data-sit='"+id+"'>Sit down, buy in "+money(st.buy)+"</button>";
-    h+="<div class='panel glass ev'><div class='evtop'><div style='min-width:0'><div class='venue'>"+st.venue+"</div><h2>"+st.n+"</h2></div><div class='tier'>"+st.seats+"-handed</div></div>"+
-      "<div class='chips'><span>$"+st.sb+"/$"+st.bb+"</span><span>"+(st.buy/st.bb)+" bb buy-in</span>"+(st.home?"<span>Straddles</span>":"")+"</div>"+
-      "<div class='row'>"+btn+"</div></div>";});
+    h+="<div class='panel glass ev'><div class='evtop'><div style='min-width:0'><div class='venue'>"+st.venue+"</div><h2>"+st.n+(LIVE_IDS.indexOf(id)<0?" No-Limit":"")+"</h2></div><div class='tier'>"+(st.seats||6)+"-handed</div></div>"+
+      "<div class='chips'><span>"+money(st.sb)+"/"+money(st.bb)+"</span><span>"+(st.buy/st.bb)+" bb buy-in</span>"+(st.home?"<span>Straddles</span>":"")+"</div>"+
+      (lineup(st)?"<div class='evmeta muted' style='font-size:.85rem'>Players: "+lineup(st)+"</div>":"")+"<div class='row'>"+btn+"</div></div>";});
   $("l-body").innerHTML=h;
-  $("l-body").querySelectorAll("[data-sit]").forEach(function(b){b.onclick=function(){var st=STK(b.dataset.sit);if(S.bankroll<st.buy){S.bankroll=Math.max(S.bankroll,0)+1000;toast("Bankroll topped up to "+money(S.bankroll)+".");}sitCash(b.dataset.sit,false);};});
+  if($("l-reload"))$("l-reload").onclick=function(){S.bankroll+=1000;save();renderLobby();};
+  $("l-body").querySelectorAll("[data-sit]").forEach(function(b){b.onclick=function(){sitCash(b.dataset.sit,false);};});
   $("l-body").querySelectorAll("[data-res]").forEach(function(b){b.onclick=function(){sitCash(b.dataset.res,true);};});
 }
 var SBTAB="leaks";

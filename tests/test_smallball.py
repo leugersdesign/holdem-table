@@ -13,7 +13,7 @@ def test_the_flowchart_and_the_grade_always_agree():
       for(var i=0;i<4000;i++){var c=deal(7),h=c.slice(0,2),pos=pick(["UTG","UTG1","MP","HJ","CO","BTN","SB","BB"]),opp=pick(["casual","tight"]),list=[
         X.openG({h:h,pos:pos,st:pick([8,18,40,100])}),
         X.limpG({h:h,pos:pos,limpers:1+Math.floor(RNG()*3),st:100}),
-        X.faceRG({h:h,ip:RNG()<0.5,bb:pos==="BB",sb:pos==="SB",d10:RNG()<0.6,vi:Math.floor(RNG()*3),vp:"CO",st:100,pct:3}),
+        X.faceRG({h:h,opp:opp,ip:RNG()<0.5,bb:pos==="BB",sb:pos==="SB",d10:RNG()<0.6,vi:Math.floor(RNG()*3),vp:"CO",st:100,pct:3}),
         X.vs3G({h:h,ip:RNG()<0.5,d10:RNG()<0.5,minr:RNG()<0.2,pct:8}),
         X.coldG({h:h}),
         X.cbetG({h:h,b:c.slice(2,5),ip:RNG()<0.5,mu:RNG()<0.3,opp:opp,pot:7}),
@@ -34,7 +34,11 @@ def test_preflop_rules_from_the_book():
       kjsVsRaise:b(X.faceRG({h:["Ks","Js"],ip:true,bb:false,sb:false,d10:true,vi:1,vp:"MP",st:100,pct:3})),
       sevensDeep:b(X.faceRG({h:["7s","7d"],ip:true,bb:false,sb:false,d10:true,vi:0,vp:"UTG",st:100,pct:3})),
       sevensShallow:b(X.faceRG({h:["7s","7d"],ip:true,bb:false,sb:false,d10:false,vi:0,vp:"UTG",st:20,pct:15})),
-      acesVsRaise:b(X.faceRG({h:["As","Ad"],ip:true,bb:false,sb:false,d10:true,vi:1,vp:"MP",st:100,pct:3})),
+      acesVsRaise:b(X.faceRG({h:["As","Ad"],opp:"tight",ip:true,bb:false,sb:false,d10:true,vi:1,vp:"MP",st:100,pct:3})),
+      queensVsCasual:b(X.faceRG({h:["Qs","Qd"],opp:"casual",ip:true,bb:false,sb:false,d10:true,vi:1,vp:"MP",st:100,pct:3})),
+      akVsCasual:b(X.faceRG({h:["As","Kd"],opp:"casual",ip:false,bb:true,sb:false,d10:true,vi:0,vp:"UTG",st:100,pct:3})),
+      akVsTight:b(X.faceRG({h:["As","Kd"],opp:"tight",ip:true,bb:false,sb:false,d10:true,vi:0,vp:"UTG",st:100,pct:3})),
+      jacksVsCasual:b(X.faceRG({h:["Js","Jd"],opp:"casual",ip:true,bb:false,sb:false,d10:true,vi:1,vp:"MP",st:100,pct:3})),
       qjVs3bet:b(X.vs3G({h:["Qs","Jd"],ip:true,d10:true,minr:false,pct:8})),
       minReraise:b(X.vs3G({h:["Qs","Jd"],ip:false,d10:true,minr:true,pct:3})),
       kqragFirstIn:b(X.openG({h:["Ks","5s"],pos:"BTN",st:100})),
@@ -44,7 +48,9 @@ def test_preflop_rules_from_the_book():
     assert r['open65sShort'] == 'limp' and r['openQQshove'] == 'allin'
     assert r['kjoVsRaise'] == 'fold' and r['kjsVsRaise'] == 'call'          # offsuit paints fold to a raise unless suited
     assert r['sevensDeep'] == 'call' and r['sevensShallow'] == 'fold'       # the 10% rule
-    assert r['acesVsRaise'] == 'call'                                        # seldom reraise, even with aces
+    assert r['acesVsRaise'] == 'call'                                        # vs a tight opener: seldom reraise, even with aces
+    assert r['queensVsCasual'] == '3b3/3b4' and r['akVsCasual'] == '3b3/3b4'  # value reraise vs casual players
+    assert r['akVsTight'] == 'call' and r['jacksVsCasual'] == 'call'
     assert r['qjVs3bet'] == 'fold' and r['minReraise'] == 'call'
     assert r['kqragFirstIn'] == 'fold' and r['limpersAKo'] == 'r35' and r['limpers55'] == 'limp'
 
@@ -54,13 +60,23 @@ def test_postflop_rules_from_the_book():
       cbetAirHigh:b(X.cbetG({h:["7s","6s"],b:["Kd","Qc","Jh"],ip:true,mu:false,opp:"tight",pot:7})),
       cbetOop:b(X.cbetG({h:["7s","6s"],b:["Kd","4c","2h"],ip:false,mu:false,opp:"tight",pot:7})),
       overpairPaired:b(X.cbetG({h:["Qs","Qd"],b:["Kd","Kc","4h"],ip:true,mu:false,opp:"tight",pot:7})),
-      overpairTurn:b(X.turnG({h:["Js","Jd"],b:["8d","6c","4h","8s"],ip:true,opp:"casual",pot:14})),
+      overpairTurn:b(X.turnG({h:["Js","Jd"],b:["8d","6c","4h","8s"],ip:true,opp:"tight",pot:14})),
+      overpairTurnCasual:b(X.turnG({h:["Js","Jd"],b:["8d","6c","4h","8s"],ip:true,opp:"casual",pot:14})),
+      setTurnCasual:b(X.turnG({h:["8h","8c"],b:["8d","6c","4h","Ks"],ip:true,opp:"casual",pot:14})),
+      cbetWetAir:b(X.cbetG({h:["As","Qd"],b:["5h","6h","2c"],ip:true,mu:false,opp:"tight",pot:7})),
+      cbetDryTptk:b(X.cbetG({h:["As","Kd"],b:["Kc","7d","2h"],ip:true,mu:false,opp:"casual",pot:7})),
+      riverNutsCasual:b(X.riverG({h:["Ah","Kh"],b:["Qh","Jh","Th","2s","3d"],ip:true,opp:"casual",sl:false,pot:26})),
+      riverPairCasual:b(X.riverG({h:["As","Kd"],b:["Kh","8c","3s","2d","5c"],ip:true,opp:"casual",sl:false,pot:26})),
+      riverPairTight:b(X.riverG({h:["As","Kd"],b:["Kh","8c","3s","2d","5c"],ip:true,opp:"tight",sl:false,pot:26})),
       floatTurn:b(X.turnG({h:["Ts","Js"],b:["Ad","9c","2h","3d"],ip:true,opp:"casual",pot:14,float:true})),
       tptkPotBet:b(X.faceG({h:["As","Kd"],b:["Kh","8c","3s","2d"],opp:"casual",pot:40,call:20,ip:true})),
       tptkSmallBet:b(X.faceG({h:["As","Kd"],b:["Kh","8c","3s","2d"],opp:"casual",pot:26,call:6,ip:true})),
       onePairRaised:b(X.faceG({h:["8s","8d"],b:["Jh","6c","4s"],opp:"casual",raised:true,pot:40,call:12,ip:true})),
       riverBluff:b(X.riverG({h:["7s","6s"],b:["Kd","4c","2h","Js","9d"],ip:true,opp:"casual",sl:false,pot:26}))};''')
-    assert r['cbetAir'] == 'b50/b75' and r['cbetAirHigh'] == 'check' and r['cbetOop'] == 'check'
+    assert r['cbetAir'] == 'b33' and r['cbetAirHigh'] == 'check' and r['cbetOop'] == 'check'   # a third of the pot on dry boards
+    assert r['cbetWetAir'] == 'b50/b75' and r['cbetDryTptk'] == 'b33'
+    assert r['overpairTurnCasual'] == 'b75' and r['setTurnCasual'] == 'b75/b100'             # bigger value vs stations
+    assert r['riverNutsCasual'] == 'b75/b100' and r['riverPairCasual'] == 'b50/b75' and r['riverPairTight'] == 'check'
     assert r['overpairPaired'] == 'check' and r['overpairTurn'] == 'check' and r['floatTurn'] == 'b50'
     assert r['tptkPotBet'] == 'fold' and r['tptkSmallBet'] == 'call'
     assert r['onePairRaised'] == 'fold' and r['riverBluff'] == 'check'
